@@ -4,6 +4,8 @@
 
 <img src="imgs/logo.png" alt="GingerFiles logo" width="220"/>
 
+<img src="imgs/screen1-quick-access.png" alt="Quick access panel" width="240"/> <img src="imgs/screen2-file-browser.png" alt="File browser" width="240"/>
+
 ## Features
 
 **File management**
