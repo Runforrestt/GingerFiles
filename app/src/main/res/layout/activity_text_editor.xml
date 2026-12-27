@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/editor_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/gb_bg_main">
+
+    <LinearLayout
+        android:id="@+id/editor_header"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/title_bar_background"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp">
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_back"
+            android:contentDescription="@string/action_back" />
+
+        <TextView
+            android:id="@+id/editor_title"
+            style="@style/ToolbarTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:text="@string/text_editor_title" />
+
+        <Button
+            android:id="@+id/btn_save"
+            style="@style/ButtonGingerbreadSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="64dp"
+            android:text="@string/save" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/editor_path"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:textSize="@dimen/text_small"
+        android:textColor="@color/gb_text_dim2"
+        android:singleLine="true"
+        android:ellipsize="middle"
+        android:background="@color/gb_panel_alt" />
+
+    <TextView
+        android:id="@+id/editor_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp"
+        android:paddingBottom="4dp"
+        android:textSize="@dimen/text_small"
+        android:textColor="@color/gb_text_dim"
+        android:background="@color/gb_panel_alt"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:background="@color/gb_bg_main">
+
+        <EditText
+            android:id="@+id/editor_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top|left"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:minLines="12"
+            android:padding="8dp"
+            android:textSize="14sp"
+            android:typeface="monospace"
+            android:textColor="@color/gb_text"
+            android:background="@color/gb_bg_main" />
+    </ScrollView>
+</LinearLayout>

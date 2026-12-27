@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Classic Gingerbread / Holo-dark palette (matches requested spec) -->
+    <color name="gb_bg">#FF181818</color>
+    <color name="gb_bg_main">#FF121212</color>
+    <color name="gb_white">#FFF5F5F5</color>
+    <color name="gb_panel">#FF222222</color>
+    <color name="gb_panel_alt">#FF1C1C1C</color>
+    <color name="gb_divider">#FF2C2C2C</color>
+    <color name="gb_text">#FFF0F0F0</color>
+    <color name="gb_text_dim">#FF9E9E9E</color>
+    <color name="gb_text_dim2">#FFB0B0B0</color>
+    <color name="gb_accent">#FFF58220</color>
+
+    <!-- Legacy names kept for compatibility with existing code -->
+    <color name="light_text">#FFF0F0F0</color>
+    <color name="light_text_secondary">#FF9E9E9E</color>
+
+    <color name="dark_text">#FFF0F0F0</color>
+    <color name="dark_text_secondary">#FF9E9E9E</color>
+
+    <!-- File type accents -->
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

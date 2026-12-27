@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sa_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/gb_bg_main">
+
+    <LinearLayout
+        android:id="@+id/sa_header"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/title_bar_background"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp">
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_back"
+            android:contentDescription="@string/action_back" />
+
+        <TextView
+            android:id="@+id/sa_title"
+            style="@style/ToolbarTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingLeft="8dp"
+            android:text="@string/storage_analyzer_title" />
+
+        <ImageButton
+            android:id="@+id/btn_refresh"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_refresh"
+            android:contentDescription="@string/action_refresh" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/sa_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="10dp">
+
+            <TextView
+                android:id="@+id/sa_path"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/gb_text_dim2"
+                android:textSize="12sp"
+                android:text="" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
+
+                <Button
+                    android:id="@+id/btn_storage_internal"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:layout_marginRight="4dp"
+                    android:background="@drawable/btn_gb_bar"
+                    android:textColor="@color/gb_text"
+                    android:textSize="12sp"
+                    android:text="@string/storage_internal" />
+
+                <Button
+                    android:id="@+id/btn_storage_external"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:layout_marginRight="4dp"
+                    android:background="@drawable/btn_gb_bar"
+                    android:textColor="@color/gb_text"
+                    android:textSize="12sp"
+                    android:text="@string/storage_external" />
+
+                <Button
+                    android:id="@+id/btn_storage_root"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_gb_bar"
+                    android:textColor="@color/gb_text"
+                    android:textSize="12sp"
+                    android:text="@string/storage_root" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/sa_space_summary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:textColor="@color/gb_text"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:text="@string/loading" />
+
+            <ProgressBar
+                android:id="@+id/sa_space_bar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="10dp"
+                android:layout_marginTop="6dp"
+                android:max="100"
+                android:progress="0" />
+
+            <TextView
+                android:id="@+id/sa_space_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/gb_text_dim"
+                android:textSize="12sp"
+                android:text="" />
+
+            <TextView
+                android:id="@+id/sa_scan_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:textColor="@color/gb_accent"
+                android:textSize="13sp"
+                android:text="@string/storage_analyzing" />
+
+            <ProgressBar
+                android:id="@+id/sa_scan_progress"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                android:id="@+id/sa_categories_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/gb_text"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="@string/storage_categories" />
+
+            <LinearLayout
+                android:id="@+id/sa_categories_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                android:id="@+id/sa_folders_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/gb_text"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="@string/storage_top_folders" />
+
+            <LinearLayout
+                android:id="@+id/sa_folders_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                android:id="@+id/sa_files_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/gb_text"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="@string/storage_top_files" />
+
+            <LinearLayout
+                android:id="@+id/sa_files_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="4dp"
+                android:paddingBottom="12dp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

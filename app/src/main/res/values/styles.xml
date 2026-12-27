@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Classic Android 2.3 Gingerbread / Holo-dark inspired styling.
+      Uses platform Theme / Theme.Black (API 1). No Material/Holo/AndroidX.
+    -->
+    <style name="AppThemeLight" parent="@android:style/Theme.Black">
+        <item name="android:windowBackground">@color/gb_bg_main</item>
+        <item name="android:colorBackground">@color/gb_bg_main</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:textColorPrimary">@color/gb_text</item>
+        <item name="android:textColorSecondary">@color/gb_text_dim</item>
+        <item name="android:listViewStyle">@style/ListViewDark</item>
+        <item name="android:buttonStyle">@style/ButtonGingerbread</item>
+        <item name="android:editTextStyle">@style/EditTextGingerbread</item>
+        <item name="android:checkboxStyle">@style/CheckBoxGingerbread</item>
+        <item name="android:alertDialogStyle">@android:style/Theme.Dialog</item>
+    </style>
+
+    <style name="AppThemeDark" parent="@android:style/Theme.Black">
+        <item name="android:windowBackground">@color/gb_bg_main</item>
+        <item name="android:colorBackground">@color/gb_bg_main</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:textColorPrimary">@color/gb_text</item>
+        <item name="android:textColorSecondary">@color/gb_text_dim</item>
+        <item name="android:listViewStyle">@style/ListViewDark</item>
+        <item name="android:buttonStyle">@style/ButtonGingerbread</item>
+        <item name="android:editTextStyle">@style/EditTextGingerbread</item>
+        <item name="android:checkboxStyle">@style/CheckBoxGingerbread</item>
+    </style>
+
+    <style name="ListViewLight" parent="@android:style/Widget.ListView">
+        <item name="android:divider">@color/gb_divider</item>
+        <item name="android:dividerHeight">1dp</item>
+        <item name="android:cacheColorHint">@color/gb_bg_main</item>
+        <item name="android:listSelector">@drawable/list_selector_gb</item>
+        <item name="android:fadingEdge">vertical</item>
+    </style>
+
+    <style name="ListViewDark" parent="@android:style/Widget.ListView">
+        <item name="android:divider">@color/gb_divider</item>
+        <item name="android:dividerHeight">1dp</item>
+        <item name="android:cacheColorHint">@color/gb_bg_main</item>
+        <item name="android:listSelector">@drawable/list_selector_gb</item>
+        <item name="android:fadingEdge">vertical</item>
+    </style>
+
+    <style name="ButtonGingerbread" parent="@android:style/Widget.Button">
+        <item name="android:background">@drawable/btn_gb_bar</item>
+        <item name="android:textColor">@color/gb_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+    </style>
+
+    <style name="ButtonGingerbreadSmall" parent="@android:style/Widget.Button.Small">
+        <item name="android:background">@drawable/btn_gb_bar</item>
+        <item name="android:textColor">@color/gb_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:minHeight">36dp</item>
+    </style>
+
+    <style name="EditTextGingerbread" parent="@android:style/Widget.EditText">
+        <item name="android:background">@drawable/edit_text</item>
+        <item name="android:textColor">#FF000000</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="CheckBoxGingerbread" parent="@android:style/Widget.CompoundButton.CheckBox">
+        <item name="android:button">@drawable/btn_check</item>
+        <item name="android:textColor">@color/gb_text</item>
+    </style>
+
+    <style name="ToolbarTitle">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:shadowColor">#CC000000</item>
+        <item name="android:shadowDx">0</item>
+        <item name="android:shadowDy">-1</item>
+        <item name="android:shadowRadius">1</item>
+    </style>
+
+    <style name="ToolbarButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/list_selector_gb</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:scaleType">centerInside</item>
+    </style>
+
+    <style name="BottomBarButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/btn_gb_bar</item>
+        <item name="android:textColor">@color/gb_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">4dp</item>
+    </style>
+
+    <style name="QuickAccessItem">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">10dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:clickable">true</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:background">@drawable/list_selector_gb</item>
+        <item name="android:textColor">@color/gb_text</item>
+    </style>
+
+    <style name="SectionHeader">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+</resources>

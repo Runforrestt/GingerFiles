@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GingerFiles</string>
+    <string name="settings_title">Settings</string>
+    <string name="text_editor_title">Text editor</string>
+    <string name="app_manager_title">Installed apps</string>
+
+    <!-- General -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="done">Done</string>
+    <string name="error">Error</string>
+    <string name="please_wait">Please wait…</string>
+    <string name="loading">Loading…</string>
+    <string name="empty_folder">This folder is empty</string>
+    <string name="no_results">No results found</string>
+
+    <!-- Top / nav -->
+    <string name="menu_open">Open locations</string>
+    <string name="menu_search">Search</string>
+    <string name="menu_view_mode">View mode</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_app_manager">App manager</string>
+    <string name="search_hint">Search in this folder</string>
+    <string name="search_title">Search</string>
+
+    <!-- Quick access -->
+    <string name="quick_access">Quick access</string>
+    <string name="qa_internal">Internal storage</string>
+    <string name="qa_root">System root</string>
+    <string name="qa_downloads">Downloads</string>
+    <string name="qa_music">Music</string>
+    <string name="qa_pictures">Pictures</string>
+    <string name="qa_movies">Movies</string>
+    <string name="qa_favorites">Favorites</string>
+    <string name="qa_add_favorite">Add current folder to favorites</string>
+    <string name="favorite_added">Favorite added</string>
+    <string name="favorite_exists">This folder is already in favorites</string>
+    <string name="favorite_removed">Favorite removed</string>
+    <string name="remove_favorite">Remove favorite</string>
+    <string name="remove_favorite_confirm">Remove this favorite?</string>
+
+    <!-- Bottom bar / actions -->
+    <string name="action_new">New</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_sort">Sort</string>
+    <string name="action_select">Select</string>
+    <string name="action_paste">Paste</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_cut">Cut</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_properties">Properties</string>
+    <string name="action_open_with">Open with</string>
+    <string name="ebook_viewer_title">Ebook viewer</string>
+    <string name="comic_viewer_title">Comic viewer</string>
+    <string name="ebook_toc">Table of contents</string>
+    <string name="ebook_font_up">A+</string>
+    <string name="ebook_font_down">A-</string>
+    <string name="ebook_theme">Day/Night</string>
+    <string name="ebook_chapter">Chapter %1$d/%2$d</string>
+    <string name="ebook_no_toc">No table of contents</string>
+    <string name="image_viewer_title">Image viewer</string>
+    <string name="action_prev_page">Previous page</string>
+    <string name="action_next_page">Next page</string>
+    <string name="install_apk">Install</string>
+    <string name="add_favorite">Add to favorites</string>
+    <string name="action_open_as">Open as</string>
+    <string name="open_as_text">Text</string>
+    <string name="open_as_image">Image</string>
+    <string name="open_as_audio">Audio</string>
+    <string name="open_as_video">Video</string>
+    <string name="open_as_other">Other</string>
+    <string name="action_share">Share</string>
+    <string name="action_compress">Compress to ZIP</string>
+    <string name="action_extract">Extract here</string>
+    <string name="action_extract_to">Extract to folder</string>
+    <string name="action_select_all">All</string>
+    <string name="action_invert_selection">Invert</string>
+
+    <!-- New item -->
+    <string name="new_item_title">Create new</string>
+    <string name="new_folder">New folder</string>
+    <string name="new_text_file">New text file</string>
+    <string name="name_hint">Name</string>
+    <string name="create">Create</string>
+    <string name="folder_created">Folder created</string>
+    <string name="file_created">File created</string>
+    <string name="name_invalid">Name contains invalid characters</string>
+    <string name="already_exists">An item with that name already exists</string>
+    <string name="create_failed">Could not create the item</string>
+
+    <!-- Rename -->
+    <string name="rename_title">Rename</string>
+    <string name="rename_failed">Could not rename the item</string>
+
+    <!-- Delete -->
+    <string name="delete_title">Delete</string>
+    <string name="delete_confirm_one">Delete "%1$s"?</string>
+    <string name="delete_confirm_many">Delete %1$d selected items?</string>
+    <string name="delete_failed">Some items could not be deleted</string>
+
+    <!-- Copy/Move -->
+    <string name="copying">Copying…</string>
+    <string name="moving">Moving…</string>
+    <string name="deleting">Deleting…</string>
+    <string name="compressing">Compressing…</string>
+    <string name="extracting">Extracting…</string>
+    <string name="operation_cancelled">Operation cancelled</string>
+    <string name="operation_failed">Operation failed</string>
+    <string name="clipboard_empty">Nothing to paste</string>
+    <string name="items_copied">Items copied to clipboard</string>
+    <string name="items_cut">Items ready to move</string>
+    <string name="cannot_copy_into_self">Cannot copy a folder into itself</string>
+
+    <!-- Properties -->
+    <string name="properties_title">Properties</string>
+    <string name="prop_name">Name</string>
+    <string name="prop_path">Path</string>
+    <string name="prop_type">Type</string>
+    <string name="prop_size">Size</string>
+    <string name="prop_modified">Modified</string>
+    <string name="prop_permissions">Permissions</string>
+    <string name="prop_readable">Readable</string>
+    <string name="prop_writable">Writable</string>
+    <string name="prop_hidden">Hidden</string>
+    <string name="type_folder">Folder</string>
+    <string name="type_file">File</string>
+    <string name="calculating">Calculating…</string>
+
+    <!-- Sort -->
+    <string name="sort_title">Sort by</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_type">Type</string>
+    <string name="sort_size">Size</string>
+    <string name="sort_date">Date</string>
+
+    <!-- View mode -->
+    <string name="view_list">List view</string>
+    <string name="view_grid">Grid view</string>
+    <string name="no_favorites_yet">No favorites yet</string>
+    <string name="show_hidden_on">Hidden files shown</string>
+    <string name="show_hidden_off">Hidden files hidden</string>
+
+    <!-- New features -->
+    <string name="menu_recycle_bin">Recycle bin</string>
+    <string name="menu_ftp_server">FTP server</string>
+    <string name="menu_batch_rename">Batch rename</string>
+    <string name="menu_checksum">Checksum</string>
+    <string name="menu_tabs">Tabs</string>
+    <string name="menu_category">Categories</string>
+    <string name="menu_advanced_search">Advanced search</string>
+
+    <string name="checksum_calculating">Calculating checksum...</string>
+    <string name="checksum_result_title">Checksum</string>
+
+    <string name="recycle_bin_title">Recycle bin</string>
+    <string name="recycle_bin_empty">Recycle bin is empty</string>
+    <string name="recycle_restore">Restore</string>
+    <string name="recycle_delete_perm">Delete permanently</string>
+    <string name="recycle_clear">Empty recycle bin</string>
+    <string name="recycle_moved">Moved to recycle bin</string>
+    <string name="recycle_restored">Restored</string>
+    <string name="recycle_deleted">Deleted permanently</string>
+
+    <string name="ftp_title">FTP server</string>
+    <string name="ftp_start">Start</string>
+    <string name="ftp_stop">Stop</string>
+    <string name="ftp_running">Running</string>
+    <string name="ftp_stopped">Stopped</string>
+    <string name="ftp_status_fmt">Status: %1$s
+Address: %2$s</string>
+    <string name="ftp_root">Root</string>
+    <string name="ftp_start_failed">Could not start FTP server</string>
+    <string name="ftp_port">Port</string>
+    <string name="ftp_user">User</string>
+    <string name="ftp_password">Password</string>
+    <string name="ftp_anonymous">Anonymous (no password)</string>
+    <string name="ftp_root_hint">Root path (e.g. /sdcard)</string>
+    <string name="ftp_invalid_port">Invalid port (1024-65535)</string>
+    <string name="ftp_settings_saved">FTP settings saved</string>
+
+    <string name="batch_rename_title">Batch rename</string>
+    <string name="batch_prefix">Prefix</string>
+    <string name="batch_suffix">Suffix</string>
+    <string name="batch_replace">Replace</string>
+    <string name="batch_with">With</string>
+    <string name="batch_start_num">Start number</string>
+    <string name="batch_apply">Apply</string>
+    <string name="batch_no_items">No items selected</string>
+    <string name="batch_done">Rename complete</string>
+
+    <string name="search_advanced_title">Advanced search</string>
+    <string name="search_name">Name contains</string>
+    <string name="search_min_size">Min size (KB)</string>
+    <string name="search_max_size">Max size (KB)</string>
+    <string name="search_cat_books">Books</string>
+
+
+    <string name="tabs_title">Tabs</string>
+    <string name="tab_new">New tab</string>
+    <string name="tab_close">Close tab</string>
+
+    <!-- Selection -->
+    <string name="selection_mode_on">Selection mode</string>
+    <string name="selected_count">%1$d selected</string>
+    <string name="select_items_first">Select items first</string>
+
+    <!-- Text editor -->
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+    <string name="save_failed">Could not save the file</string>
+    <string name="file_too_large">File is too large to edit fully. Showing the first part.</string>
+    <string name="unsaved_changes_title">Unsaved changes</string>
+    <string name="unsaved_changes_msg">Save changes before leaving?</string>
+    <string name="discard">Discard</string>
+
+    <!-- App manager -->
+    <string name="apps_empty">No user apps found</string>
+    <string name="app_backup">Backup APK</string>
+    <string name="app_uninstall">Uninstall</string>
+    <string name="app_backup_done">APK saved to %1$s</string>
+    <string name="app_backup_failed">Could not back up the APK</string>
+    <string name="app_version">Version %1$s (%2$d)</string>
+
+    <!-- Open -->
+    <string name="no_app_found">No app found to open this file</string>
+    <string name="open_failed">Could not open the file</string>
+
+    <!-- Settings -->
+    <string name="pref_display">Display</string>
+    <string name="pref_show_hidden">Show hidden files</string>
+    <string name="pref_show_hidden_summary">Show files and folders whose names start with a dot</string>
+    <string name="pref_sort_default">Default sort</string>
+    <string name="pref_navigation">Navigation</string>
+    <string name="pref_start_dir">Default start folder</string>
+    <string name="pref_start_dir_summary">Folder opened when the app starts</string>
+    <string name="pref_use_current">Use current folder</string>
+    <string name="pref_advanced">Advanced</string>
+    <string name="pref_root_mode">Root access (optional)</string>
+    <string name="pref_root_mode_summary">Try to use root (su) for protected folders. Only works on rooted devices.</string>
+    <string name="pref_root_not_available">Root access is not available on this device.</string>
+    <string name="pref_about">About</string>
+    <string name="pref_about_summary">GingerFiles 1.0.0 — a simple, original file manager.</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <!-- Errors / misc -->
+    <string name="err_read_folder">Cannot read this folder</string>
+    <string name="err_permission">Permission denied</string>
+    <string name="err_permission_denied">Storage permission denied. Grant permission to browse files.</string>
+    <string name="err_not_found">Not found</string>
+    <string name="err_open_file">Cannot open this file</string>
+    <string name="err_operation">The operation could not be completed</string>
+    <string name="free_space">Free: %1$s</string>
+    <string name="item_count">%1$d items</string>
+    <string name="open">Open</string>
+    <string name="action_more">More</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_back">Back</string>
+    <string name="action_save">Save</string>
+<!-- Task manager -->
+    <string name="menu_task_manager">Task manager</string>
+    <string name="task_manager_title">Task manager</string>
+    <string name="task_manager_summary">RAM: %1$s / %2$s used (%3$s free)</string>
+    <string name="task_manager_count">%1$d running processes</string>
+    <string name="task_kill">End task</string>
+    <string name="task_kill_all">End all</string>
+    <string name="task_killed">Task ended</string>
+    <string name="task_kill_failed">Could not end task</string>
+    <string name="task_force_stop">Force stop (root)</string>
+    <string name="task_force_stop_confirm">Force stop %1$s? This uses root and kills only that app\'s PIDs. System/ROM apps are blocked. Still use with care.</string>
+    <string name="task_force_stop_need_root">Root not available. Open App info to force stop manually.</string>
+    <string name="task_open_details">App info</string>
+    <string name="task_kill_hint">On Android 2.3 this kills background tasks only. With root it tries a real force-stop.</string>
+    <string name="task_kill_still_running">Kill sent, but the process restarted (persistent service). On this ROM am force-stop may be unavailable.</string>
+    <string name="task_cpu">CPU: %1$s</string>
+    <string name="task_battery">Battery: %1$s</string>
+    <string name="task_refresh">Refresh</string>
+    <string name="task_show_system">Show system</string>
+    <string name="task_hide_system">User only</string>
+    <string name="task_memory">%1$s RAM</string>
+    <string name="task_system">System</string>
+    <string name="task_no_tasks">No running tasks</string>
+
+    <!-- Storage analyzer -->
+    <string name="menu_storage_analyzer">Storage</string>
+    <string name="storage_analyzer_title">Storage usage</string>
+    <string name="storage_total">Total</string>
+    <string name="storage_used">Used</string>
+    <string name="storage_free">Free</string>
+    <string name="storage_internal">Internal storage</string>
+    <string name="storage_external">SD card</string>
+    <string name="storage_root">System root</string>
+    <string name="storage_analyze">Analyze</string>
+    <string name="storage_analyzing">Analyzing storage…</string>
+    <string name="storage_path">Path: %1$s</string>
+    <string name="storage_top_folders">Largest folders</string>
+    <string name="storage_top_files">Largest files</string>
+    <string name="storage_categories">By category</string>
+    <string name="storage_cat_images">Images</string>
+    <string name="storage_cat_video">Video</string>
+    <string name="storage_cat_audio">Audio</string>
+    <string name="storage_cat_docs">Documents</string>
+    <string name="storage_cat_apps">Apps (APK)</string>
+    <string name="storage_cat_archives">Archives</string>
+    <string name="storage_cat_other">Other</string>
+    <string name="storage_no_data">No data</string>
+    <string name="storage_cancel">Cancel</string>
+    <string name="storage_scan_done">Analysis complete</string>
+    <string name="permission_storage_title">Storage permission</string>
+    <string name="permission_storage_message">GingerFiles needs storage permission to browse and manage files on this device.</string>
+    <string name="permission_granted">Storage permission granted</string>
+    <string name="permission_already_granted">Storage permission is already granted</string>
+    <string name="root_access_title">Root access</string>
+    <string name="root_access_message">Request root (su) access to browse and modify system folders like /? This only works on rooted devices.</string>
+    <string name="root_access_granted">Root access granted</string>
+    <string name="root_access_denied">Root access not available or denied</string>
+    <string name="root_access_hint">Tip: long-press "Root" or enable root mode in Settings to access system folders on rooted devices.</string>
+    <string name="rotate">Rotate</string>
+    <string name="fit_screen">Fit screen</string>
+    <string name="props_name">Name</string>
+    <string name="props_path">Path</string>
+    <string name="props_size">Size</string>
+    <string name="props_type">Resolution</string>
+    <string name="confirm_delete_message">Delete this file?</string>
+    <string name="delete_done">Deleted</string>
+</resources>

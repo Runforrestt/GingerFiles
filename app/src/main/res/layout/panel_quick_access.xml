@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/quick_access_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/gb_panel"
+    android:clickable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/title_bar_background"
+        android:padding="10dp">
+
+        <ImageView
+            android:id="@+id/qa_app_badge"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:src="@drawable/ic_launcher"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/app_name" />
+
+        <TextView
+            android:id="@+id/quick_access_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text="@string/app_name"
+            android:textColor="@color/white"
+            android:textStyle="bold"
+            android:textSize="17sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/quick_access_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:id="@+id/qa_section_quick"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/quick_access"
+                android:textColor="@color/gb_accent"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:paddingLeft="12dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="6dp" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_internal"
+                style="@style/QuickAccessItem"
+                android:text="@string/qa_internal"
+                android:drawableLeft="@drawable/ic_menu_home" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_root"
+                style="@style/QuickAccessItem"
+                android:text="@string/qa_root"
+                android:drawableLeft="@drawable/ic_lock_lock" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_downloads"
+                style="@style/QuickAccessItem"
+                android:text="@string/qa_downloads"
+                android:drawableLeft="@drawable/ic_menu_download" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_music"
+                style="@style/QuickAccessItem"
+                android:text="@string/qa_music"
+                android:drawableLeft="@drawable/ic_media_music" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_pictures"
+                style="@style/QuickAccessItem"
+                android:text="@string/qa_pictures"
+                android:drawableLeft="@drawable/ic_menu_gallery" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_movies"
+                style="@style/QuickAccessItem"
+                android:text="@string/qa_movies"
+                android:drawableLeft="@drawable/ic_media_movie" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_books"
+                style="@style/QuickAccessItem"
+                android:text="@string/search_cat_books"
+                android:drawableLeft="@drawable/ic_menu_agenda" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_app_manager"
+                style="@style/QuickAccessItem"
+                android:text="@string/menu_app_manager"
+                android:drawableLeft="@drawable/ic_menu_manage" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_task_manager"
+                style="@style/QuickAccessItem"
+                android:text="@string/menu_task_manager"
+                android:drawableLeft="@drawable/ic_menu_tasks" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_storage_analyzer"
+                style="@style/QuickAccessItem"
+                android:text="@string/menu_storage_analyzer"
+                android:drawableLeft="@drawable/ic_menu_sort_by_size" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_ftp"
+                style="@style/QuickAccessItem"
+                android:text="@string/menu_ftp_server"
+                android:drawableLeft="@drawable/ic_menu_share" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_recycle_bin"
+                style="@style/QuickAccessItem"
+                android:text="@string/menu_recycle_bin"
+                android:drawableLeft="@drawable/ic_menu_delete" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_tabs"
+                style="@style/QuickAccessItem"
+                android:text="@string/menu_tabs"
+                android:drawableLeft="@drawable/ic_menu_tabs" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_advanced_search"
+                style="@style/QuickAccessItem"
+                android:text="@string/menu_advanced_search"
+                android:drawableLeft="@drawable/ic_menu_search" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_settings"
+                style="@style/QuickAccessItem"
+                android:text="@string/menu_settings"
+                android:drawableLeft="@drawable/ic_menu_preferences" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <TextView
+                android:id="@+id/qa_favorites_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/qa_favorites"
+                android:textColor="@color/gb_text_dim2"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:paddingLeft="12dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="6dp" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gb_divider" />
+
+            <LinearLayout
+                android:id="@+id/favorites_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/qa_add_favorite"
+                style="@style/QuickAccessItem"
+                android:text="@string/qa_add_favorite"
+                android:drawableLeft="@drawable/ic_menu_add"
+                android:textColor="@color/gb_text"
+                android:textStyle="normal" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

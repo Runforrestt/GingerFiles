@@ -1,0 +1,22 @@
+# Build outputs
+/build/
+/app/build/
+/*/build/
+*.apk
+*.ap_
+*.dex
+*.class
+
+# IDE / local
+.idea/
+*.iml
+local.properties
+.DS_Store
+Thumbs.db
+
+# Keystores
+*.jks
+*.keystore
+
+# Temp
+/tmp/

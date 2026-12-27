@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/viewer_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/black">
+
+    <LinearLayout
+        android:id="@+id/viewer_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/title_bar_background"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp">
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_back"
+            android:contentDescription="@string/action_back" />
+
+        <TextView
+            android:id="@+id/viewer_title"
+            style="@style/ToolbarTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingLeft="8dp"
+            android:paddingRight="4dp"
+            android:text="@string/image_viewer_title" />
+
+        <ImageButton
+            android:id="@+id/btn_prev"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_back"
+            android:contentDescription="@string/action_prev_page" />
+
+        <ImageButton
+            android:id="@+id/btn_next"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_forward"
+            android:contentDescription="@string/action_next_page" />
+
+        <ImageButton
+            android:id="@+id/btn_more"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_more"
+            android:contentDescription="@string/action_more" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/viewer_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="6dp"
+        android:textSize="12sp"
+        android:textColor="@color/gb_text_dim2"
+        android:background="@color/gb_panel_alt"
+        android:text="@string/loading"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/image_frame"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/black">
+
+        <WebView
+            android:id="@+id/image_webview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/image_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="matrix"
+            android:adjustViewBounds="false"
+            android:contentDescription="@string/image_viewer_title" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/viewer_bottom_bar"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_bottom_bar"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp">
+
+        <Button
+            android:id="@+id/btn_zoom_out"
+            style="@style/BottomBarButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="-" />
+
+        <Button
+            android:id="@+id/btn_zoom_in"
+            style="@style/BottomBarButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="+" />
+
+        <Button
+            android:id="@+id/btn_rotate"
+            style="@style/BottomBarButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/rotate" />
+
+        <Button
+            android:id="@+id/btn_fit"
+            style="@style/BottomBarButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/fit_screen" />
+
+        <TextView
+            android:id="@+id/viewer_info"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:gravity="center"
+            android:textColor="@color/gb_text_dim2"
+            android:textSize="12sp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:text="" />
+    </LinearLayout>
+</LinearLayout>

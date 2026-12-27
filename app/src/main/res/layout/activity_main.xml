@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/gb_bg_main">
+
+    <LinearLayout
+        android:id="@+id/main_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Top title bar (Gingerbread dark) -->
+        <LinearLayout
+            android:id="@+id/top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/title_bar_background"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp">
+
+            <ImageButton
+                android:id="@+id/btn_menu"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/list_selector_gb"
+                android:src="@drawable/ic_menu_more"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:contentDescription="@string/menu_open" />
+
+            <ImageView
+                android:id="@+id/title_icon"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginLeft="2dp"
+                android:layout_marginRight="6dp"
+                android:src="@drawable/ic_folder"
+                android:scaleType="fitCenter"
+                android:contentDescription="@string/app_name" />
+
+            <TextView
+                android:id="@+id/title_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:text="@string/app_name"
+                android:textColor="#FFF0F0F0"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btn_search"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/list_selector_gb"
+                android:src="@drawable/ic_menu_search"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:contentDescription="@string/menu_search" />
+
+            <ImageButton
+                android:id="@+id/btn_view_mode"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/list_selector_gb"
+                android:src="@drawable/ic_menu_view"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:contentDescription="@string/menu_view_mode" />
+        </LinearLayout>
+
+        <!-- Breadcrumb / path bar -->
+        <LinearLayout
+            android:id="@+id/breadcrumb_bar_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="30dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="#FF1A1A1A"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <HorizontalScrollView
+                android:id="@+id/breadcrumb_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fillViewport="true"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/breadcrumb_container"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical" />
+            </HorizontalScrollView>
+        </LinearLayout>
+
+        <View
+            android:id="@+id/divider_top"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/gb_divider" />
+
+        <!-- Content area -->
+        <FrameLayout
+            android:id="@+id/content_frame"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/gb_bg_main">
+
+            <ListView
+                android:id="@+id/file_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:divider="@drawable/list_divider_gb"
+                android:dividerHeight="1dp"
+                android:cacheColorHint="@color/gb_bg_main"
+                android:listSelector="@drawable/list_selector_gb"
+                android:fastScrollEnabled="true"
+                android:fadingEdge="none" />
+
+            <GridView
+                android:id="@+id/file_grid"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:numColumns="auto_fit"
+                android:columnWidth="@dimen/grid_column_width"
+                android:stretchMode="columnWidth"
+                android:verticalSpacing="6dp"
+                android:horizontalSpacing="6dp"
+                android:padding="6dp"
+                android:visibility="gone"
+                android:listSelector="@drawable/list_selector_gb"
+                android:fastScrollEnabled="true" />
+
+            <TextView
+                android:id="@+id/empty_text"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="@string/empty_folder"
+                android:textSize="@dimen/text_body"
+                android:textColor="@color/gb_text_dim"
+                android:visibility="gone"
+                android:padding="24dp" />
+
+            <ProgressBar
+                android:id="@+id/loading_progress"
+                style="?android:attr/progressBarStyleLarge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Status bar -->
+        <TextView
+            android:id="@+id/status_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#FF181818"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:textSize="13sp"
+            android:textColor="#FFB0B0B0"
+            android:gravity="center"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:text="" />
+
+        <View
+            android:id="@+id/divider_bottom"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/gb_divider" />
+
+        <!-- Selection bar -->
+        <LinearLayout
+            android:id="@+id/selection_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_bottom_bar"
+            android:visibility="gone"
+            android:paddingLeft="6dp"
+            android:paddingRight="4dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp">
+
+            <TextView
+                android:id="@+id/selection_count_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/gb_text"
+                android:textSize="@dimen/text_body"
+                android:singleLine="true"
+                android:text="@string/selected_count" />
+
+            <Button
+                android:id="@+id/btn_sel_all"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="52dp"
+                android:background="@drawable/btn_gb_bar"
+                android:textColor="@color/gb_text"
+                android:textSize="12sp"
+                android:text="@string/action_select_all" />
+
+            <Button
+                android:id="@+id/btn_sel_invert"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="52dp"
+                android:layout_marginLeft="4dp"
+                android:background="@drawable/btn_gb_bar"
+                android:textColor="@color/gb_text"
+                android:textSize="12sp"
+                android:text="@string/action_invert_selection" />
+
+            <Button
+                android:id="@+id/btn_sel_action"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="52dp"
+                android:layout_marginLeft="4dp"
+                android:background="@drawable/btn_gb_bar"
+                android:textColor="@color/gb_text"
+                android:textSize="12sp"
+                android:text="@string/action_more" />
+
+            <Button
+                android:id="@+id/btn_sel_cancel"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:minWidth="52dp"
+                android:layout_marginLeft="4dp"
+                android:background="@drawable/btn_gb_bar"
+                android:textColor="@color/gb_text"
+                android:textSize="12sp"
+                android:text="@string/cancel" />
+        </LinearLayout>
+
+        <!-- Bottom action bar -->
+        <LinearLayout
+            android:id="@+id/bottom_bar"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_bottom_bar"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
+
+            <Button
+                android:id="@+id/btn_new"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginRight="4dp"
+                android:background="@drawable/btn_gb_bar"
+                android:textColor="@color/gb_text"
+                android:textSize="14sp"
+                android:text="@string/action_new" />
+
+            <Button
+                android:id="@+id/btn_refresh"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginRight="4dp"
+                android:background="@drawable/btn_gb_bar"
+                android:textColor="@color/gb_text"
+                android:textSize="14sp"
+                android:text="@string/action_refresh" />
+
+            <Button
+                android:id="@+id/btn_sort"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginRight="4dp"
+                android:background="@drawable/btn_gb_bar"
+                android:textColor="@color/gb_text"
+                android:textSize="14sp"
+                android:text="@string/action_sort" />
+
+            <Button
+                android:id="@+id/btn_select_mode"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/btn_gb_bar"
+                android:textColor="@color/gb_text"
+                android:textSize="14sp"
+                android:text="@string/action_select" />
+
+            <Button
+                android:id="@+id/btn_paste"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginLeft="4dp"
+                android:background="@drawable/btn_gb_bar"
+                android:textColor="@color/gb_text"
+                android:textSize="14sp"
+                android:text="@string/action_paste"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Overlay -->
+    <View
+        android:id="@+id/panel_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#88000000"
+        android:visibility="gone"
+        android:clickable="true" />
+
+    <!-- Quick access side panel -->
+    <LinearLayout
+        android:id="@+id/side_panel"
+        android:layout_width="280dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="left"
+        android:visibility="gone"
+        android:orientation="vertical"
+        android:background="@color/gb_panel">
+
+        <include layout="@layout/panel_quick_access" />
+    </LinearLayout>
+
+</FrameLayout>

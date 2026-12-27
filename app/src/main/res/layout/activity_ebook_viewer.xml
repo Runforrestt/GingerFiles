@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/viewer_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/gb_bg_main">
+
+    <LinearLayout
+        android:id="@+id/viewer_header"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/title_bar_background"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp">
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_back"
+            android:contentDescription="@string/action_back" />
+
+        <TextView
+            android:id="@+id/viewer_title"
+            style="@style/ToolbarTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingLeft="8dp"
+            android:paddingRight="4dp"
+            android:text="@string/ebook_viewer_title" />
+
+        <TextView
+            android:id="@+id/btn_font_down"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:text="A-"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:background="@drawable/list_selector_gb"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/ebook_font_down" />
+
+        <TextView
+            android:id="@+id/btn_font_up"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:text="A+"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:background="@drawable/list_selector_gb"
+            android:clickable="true"
+            android:focusable="true"
+            android:layout_marginLeft="2dp"
+            android:contentDescription="@string/ebook_font_up" />
+
+        <ImageButton
+            android:id="@+id/btn_theme"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_theme"
+            android:contentDescription="@string/ebook_theme" />
+
+        <ImageButton
+            android:id="@+id/btn_toc"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_toc"
+            android:contentDescription="@string/ebook_toc" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/viewer_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:textSize="13sp"
+        android:textColor="@color/gb_text_dim"
+        android:background="@color/gb_panel_alt"
+        android:text="@string/loading"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <WebView
+            android:id="@+id/viewer_webview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/gb_bg_main" />
+
+        <ScrollView
+            android:id="@+id/viewer_fallback_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <ImageView
+                    android:id="@+id/viewer_fallback_image"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone"
+                    android:contentDescription="@string/image_viewer_title" />
+
+                <TextView
+                    android:id="@+id/viewer_fallback_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="8dp"
+                    android:textSize="16sp"
+                    android:textColor="@color/gb_text"
+                    android:lineSpacingExtra="4dp"
+                    android:textIsSelectable="false" />
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/viewer_bottom_bar"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_bottom_bar"
+        android:paddingLeft="6dp"
+        android:paddingRight="6dp">
+
+        <ImageButton
+            android:id="@+id/btn_prev"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_back"
+            android:contentDescription="@string/action_prev_page" />
+
+        <TextView
+            android:id="@+id/viewer_chapter_info"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textColor="@color/gb_text_dim2"
+            android:textSize="12sp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:text="" />
+
+        <ImageButton
+            android:id="@+id/btn_next"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_forward"
+            android:contentDescription="@string/action_next_page" />
+    </LinearLayout>
+</LinearLayout>
