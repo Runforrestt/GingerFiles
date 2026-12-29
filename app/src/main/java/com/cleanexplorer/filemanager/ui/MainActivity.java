@@ -46,6 +46,7 @@ import com.cleanexplorer.filemanager.util.SafePath;
 import com.cleanexplorer.filemanager.util.ShareUtils;
 import com.cleanexplorer.filemanager.util.PermissionUtils;
 import com.cleanexplorer.filemanager.util.ThumbnailCache;
+import com.cleanexplorer.filemanager.provider.AppFileProvider;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -61,6 +62,16 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
     private static final int CLIP_COPY = 1;
     private static final int CLIP_CUT = 2;
 
+    // Picker mode (OI compatible)
+    public static final String ACTION_OI_PICK_FILE = "org.openintents.action.PICK_FILE";
+    public static final String ACTION_OI_PICK_DIRECTORY = "org.openintents.action.PICK_DIRECTORY";
+    public static final String EXTRA_OI_TITLE = "org.openintents.extra.TITLE";
+    public static final String EXTRA_OI_BUTTON_TEXT = "org.openintents.extra.BUTTON_TEXT";
+    public static final String EXTRA_OI_DIR_PATH = "org.openintents.extra.DIR_PATH";
+    public static final String EXTRA_OI_FILENAME = "org.openintents.extra.FILENAME";
+    public static final String EXTRA_OI_DIRECTORIES_ONLY = "org.openintents.extra.DIRECTORIES_ONLY";
+    public static final String EXTRA_OI_FILTER_MIMETYPE = "org.openintents.extra.FILTER_MIMETYPE";
+
     private AppPreferences prefs;
     private BookmarkStore bookmarkStore;
     private DirectoryRepository repository;
@@ -74,6 +85,12 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
     private boolean darkTheme;
     private boolean selectionMode = false;
     private final Set<String> selectedPaths = new HashSet<String>();
+
+    // Picker mode
+    private boolean pickerMode = false;
+    private boolean pickerDirectoryOnly = false;
+    private boolean pickerGetContent = false;
+    private String pickerMimeType = null;
 
     private int clipboardAction = CLIP_NONE;
     private final ArrayList<String> clipboardPaths = new ArrayList<String>();
@@ -110,6 +127,12 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
     private Button btnSelAction;
     private Button btnSelCancel;
 
+    // Picker bar
+    private LinearLayout pickerBar;
+    private TextView pickerPathText;
+    private Button btnPickerCancel;
+    private Button btnPickerSelect;
+
     private View panelOverlay;
     private LinearLayout sidePanel;
     private LinearLayout favoritesContainer;
@@ -129,12 +152,13 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
         bindViews();
         setupAdapter();
         setupListeners();
+        setupPickerMode(getIntent());
         applyThemeColors();
         setupQuickAccess();
         refreshFavorites();
         updatePasteVisibility();
 
-        String start = resolveStartDir();
+        String start = resolvePickerStartDir(getIntent());
         loadDirectory(new File(start));
 
         // Android 6+ (API 23) requires runtime permission for shared storage.
@@ -198,6 +222,12 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
 
     private void handleNavigateIntent(Intent intent) {
         if (intent == null) return;
+        if (isPickerIntent(intent)) {
+            setupPickerMode(intent);
+            String start = resolvePickerStartDir(intent);
+            if (start != null) loadDirectory(new File(start));
+            return;
+        }
         String nav = intent.getStringExtra("navigate_to");
         if (nav == null || nav.trim().length() == 0) return;
         File dir = new File(nav);
@@ -282,6 +312,10 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
         btnSelInvert = (Button) findViewById(R.id.btn_sel_invert);
         btnSelAction = (Button) findViewById(R.id.btn_sel_action);
         btnSelCancel = (Button) findViewById(R.id.btn_sel_cancel);
+        pickerBar = (LinearLayout) findViewById(R.id.picker_bar);
+        pickerPathText = (TextView) findViewById(R.id.picker_path_text);
+        btnPickerCancel = (Button) findViewById(R.id.btn_picker_cancel);
+        btnPickerSelect = (Button) findViewById(R.id.btn_picker_select);
         panelOverlay = findViewById(R.id.panel_overlay);
         sidePanel = (LinearLayout) findViewById(R.id.side_panel);
         favoritesContainer = (LinearLayout) findViewById(R.id.favorites_container);
@@ -303,6 +337,188 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
         fileList.setAdapter(adapter);
         fileGrid.setAdapter(adapter);
         applyViewMode(prefs.getViewMode());
+    }
+
+    private boolean isPickerIntent(Intent intent) {
+        if (intent == null) return false;
+        String a = intent.getAction();
+        return ACTION_OI_PICK_FILE.equals(a)
+                || ACTION_OI_PICK_DIRECTORY.equals(a)
+                || Intent.ACTION_GET_CONTENT.equals(a)
+                || Intent.ACTION_PICK.equals(a);
+    }
+
+    private void setupPickerMode(Intent intent) {
+        pickerMode = isPickerIntent(intent);
+        pickerDirectoryOnly = false;
+        pickerGetContent = false;
+        pickerMimeType = null;
+        if (!pickerMode) {
+            if (pickerBar != null) pickerBar.setVisibility(View.GONE);
+            return;
+        }
+
+        String action = intent != null ? intent.getAction() : null;
+        pickerGetContent = Intent.ACTION_GET_CONTENT.equals(action);
+        pickerDirectoryOnly = ACTION_OI_PICK_DIRECTORY.equals(action)
+                || intent.getBooleanExtra(EXTRA_OI_DIRECTORIES_ONLY, false)
+                || intent.getBooleanExtra("android.intent.extra.DIRECTORIES_ONLY", false);
+
+        if (intent != null) {
+            String mime = intent.getStringExtra(EXTRA_OI_FILTER_MIMETYPE);
+            if (mime == null || mime.trim().length() == 0) mime = intent.getType();
+            if (mime != null) {
+                mime = mime.trim();
+                if (mime.length() == 0 || "*/*".equals(mime)) mime = null;
+            }
+            pickerMimeType = mime;
+        }
+
+        if (bottomBar != null) bottomBar.setVisibility(View.GONE);
+        if (selectionBar != null) selectionBar.setVisibility(View.GONE);
+        if (pickerBar != null) pickerBar.setVisibility(View.VISIBLE);
+        if (btnPaste != null) btnPaste.setVisibility(View.GONE);
+
+        String title = intent != null ? intent.getStringExtra(EXTRA_OI_TITLE) : null;
+        if ((title == null || title.trim().length() == 0) && intent != null) {
+            title = intent.getStringExtra(Intent.EXTRA_TITLE);
+        }
+        if (title == null || title.trim().length() == 0) {
+            title = getString(pickerDirectoryOnly ? R.string.picker_select_folder : R.string.picker_select_file);
+        }
+        if (titleText != null) titleText.setText(title);
+
+        String btnText = intent != null ? intent.getStringExtra(EXTRA_OI_BUTTON_TEXT) : null;
+        if (btnText == null || btnText.trim().length() == 0) {
+            btnText = getString(pickerDirectoryOnly ? R.string.picker_pick_folder : R.string.picker_pick_file);
+        }
+        if (btnPickerSelect != null) {
+            btnPickerSelect.setText(btnText);
+            btnPickerSelect.setVisibility(pickerDirectoryOnly ? View.VISIBLE : View.GONE);
+        }
+        if (btnPickerCancel != null) {
+            btnPickerCancel.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    setResult(RESULT_CANCELED);
+                    finish();
+                }
+            });
+        }
+        if (btnPickerSelect != null) {
+            btnPickerSelect.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (pickerDirectoryOnly) {
+                        returnPickerDirectory();
+                    }
+                }
+            });
+        }
+
+        updatePickerBar();
+    }
+
+    private String resolvePickerStartDir(Intent intent) {
+        if (intent != null) {
+            String p = intent.getStringExtra(EXTRA_OI_DIR_PATH);
+            if (p == null || p.trim().length() == 0) p = intent.getStringExtra("path");
+            if (p != null && p.trim().length() > 0) {
+                File f = new File(p.trim());
+                if (f.exists() && f.isFile()) f = f.getParentFile();
+                if (f != null && f.exists() && f.isDirectory()) return f.getAbsolutePath();
+            }
+            try {
+                Uri data = intent.getData();
+                if (data != null) {
+                    if ("file".equalsIgnoreCase(data.getScheme())) {
+                        File f = new File(data.getPath());
+                        if (f.exists() && f.isFile()) f = f.getParentFile();
+                        if (f != null && f.exists() && f.isDirectory()) return f.getAbsolutePath();
+                    }
+                }
+            } catch (Throwable ignored) { }
+        }
+        return resolveStartDir();
+    }
+
+    private void updatePickerBar() {
+        if (!pickerMode || pickerPathText == null) return;
+        String p = currentDir != null ? currentDir.getAbsolutePath() : "/";
+        pickerPathText.setText(p);
+        if (btnPickerSelect != null) {
+            btnPickerSelect.setVisibility(pickerDirectoryOnly ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private boolean pickerAllowsFile(String name) {
+        if (pickerMimeType == null) return true;
+        String mime = MimeTypeResolver.forName(name);
+        if (mime == null || mime.length() == 0) mime = "application/octet-stream";
+        String want = pickerMimeType.toLowerCase(java.util.Locale.US);
+        String got = mime.toLowerCase(java.util.Locale.US);
+        if (want.endsWith("/*")) {
+            String prefix = want.substring(0, want.length() - 1);
+            return got.startsWith(prefix);
+        }
+        return want.equals(got);
+    }
+
+    private void returnPickerFile(File file) {
+        if (file == null) return;
+        if (!file.exists() || !file.isFile()) {
+            DialogFactory.showError(this, getString(R.string.err_not_found));
+            return;
+        }
+        Intent src = getIntent();
+        Intent result = new Intent();
+        if (src != null && src.getExtras() != null) {
+            try { result.putExtras(src.getExtras()); } catch (Throwable ignored) {}
+        }
+        result.putExtra(EXTRA_OI_FILENAME, file.getName());
+        result.putExtra("path", file.getAbsolutePath());
+        try {
+            Uri uri;
+            if (pickerGetContent) {
+                uri = AppFileProvider.getUriForFile(this, file);
+                result.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try {
+                    result.setDataAndType(uri, MimeTypeResolver.forName(file.getName()));
+                } catch (Throwable t) {
+                    result.setData(uri);
+                }
+                // ClipData for newer consumers
+                try { ShareUtils.grantRead(result); } catch (Throwable ignored) {}
+            } else {
+                uri = Uri.fromFile(file);
+                result.setData(uri);
+            }
+            result.putExtra(Intent.EXTRA_STREAM, uri);
+        } catch (Throwable t) {
+            try { result.setData(Uri.fromFile(file)); } catch (Throwable ignored) {}
+        }
+        setResult(RESULT_OK, result);
+        finish();
+    }
+
+    private void returnPickerDirectory() {
+        if (currentDir == null) return;
+        File dir = currentDir;
+        if (!dir.exists() || !dir.isDirectory()) {
+            DialogFactory.showError(this, getString(R.string.err_not_found));
+            return;
+        }
+        Intent src = getIntent();
+        Intent result = new Intent();
+        if (src != null && src.getExtras() != null) {
+            try { result.putExtras(src.getExtras()); } catch (Throwable ignored) {}
+        }
+        result.putExtra(EXTRA_OI_FILENAME, dir.getName());
+        result.putExtra("path", dir.getAbsolutePath());
+        Uri uri = Uri.fromFile(dir);
+        result.setData(uri);
+        setResult(RESULT_OK, result);
+        finish();
     }
 
     private void setupListeners() {
@@ -402,6 +618,7 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
         AdapterView.OnItemLongClickListener longClickListener = new AdapterView.OnItemLongClickListener() {
             @Override
             public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
+                if (pickerMode) return false;
                 FileEntry entry = adapter.getItem(position);
                 if (entry == null) return false;
                 if (!selectionMode) {
@@ -682,8 +899,11 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
         }
 
         currentDir = dir;
-        titleText.setText(dir.getName() != null && dir.getName().length() > 0 ? dir.getName() : dir.getAbsolutePath());
+        if (!pickerMode) {
+            titleText.setText(dir.getName() != null && dir.getName().length() > 0 ? dir.getName() : dir.getAbsolutePath());
+        }
         breadcrumbBar.setPath(dir.getAbsolutePath());
+        updatePickerBar();
         showLoading(true);
 
         listTask = new ListDirectoryTask(repository, dir, prefs.isShowHidden(), prefs.getSortOption(),
@@ -744,17 +964,31 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
         statusText.setText(sb.toString());
 
         // Title shows current folder name (Gingerbread spec).
-        if (dir != null) {
+        if (!pickerMode && dir != null) {
             String name = dir.getName();
             if (name == null || name.length() == 0 || "/".equals(dir.getAbsolutePath())) {
                 name = getString(R.string.qa_root);
             }
             titleText.setText(name);
         }
+        updatePickerBar();
     }
 
 
     private void handleItemClick(FileEntry entry) {
+        if (pickerMode) {
+            if (entry == null) return;
+            if (entry.isDirectory) {
+                loadDirectory(new File(entry.path));
+            } else if (!pickerDirectoryOnly) {
+                if (pickerAllowsFile(entry.name)) {
+                    returnPickerFile(new File(entry.path));
+                } else {
+                    DialogFactory.toast(this, R.string.picker_type_not_allowed);
+                }
+            }
+            return;
+        }
         if (selectionMode) {
             toggleSelection(entry.path);
             return;
@@ -1094,7 +1328,8 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
     }
 
     private void updatePasteVisibility() {
-        btnPaste.setVisibility(clipboardAction != CLIP_NONE && !clipboardPaths.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean show = !pickerMode && clipboardAction != CLIP_NONE && !clipboardPaths.isEmpty();
+        btnPaste.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
     private void performPaste() {
@@ -1736,6 +1971,11 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
                 loadDirectory(parent);
                 return;
             }
+        }
+        if (pickerMode) {
+            setResult(RESULT_CANCELED);
+            finish();
+            return;
         }
         super.onBackPressed();
     }

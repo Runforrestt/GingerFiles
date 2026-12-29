@@ -303,4 +303,12 @@ Dirección: %2$s</string>
     <string name="props_type">Resolución</string>
     <string name="confirm_delete_message">¿Eliminar este archivo?</string>
     <string name="delete_done">Eliminado</string>
+
+    <!-- File picker -->
+    <string name="picker_select_file">Seleccionar archivo</string>
+    <string name="picker_select_folder">Seleccionar carpeta</string>
+    <string name="picker_pick_file">Seleccionar</string>
+    <string name="picker_pick_folder">Usar esta carpeta</string>
+<string name="picker_type_not_allowed">Tipo de archivo no permitido</string>
 </resources>
+

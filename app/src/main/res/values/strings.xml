@@ -327,4 +327,12 @@ Address: %2$s</string>
     <string name="props_type">Resolution</string>
     <string name="confirm_delete_message">Delete this file?</string>
     <string name="delete_done">Deleted</string>
+
+    <!-- File picker -->
+    <string name="picker_select_file">Select file</string>
+    <string name="picker_select_folder">Select folder</string>
+    <string name="picker_pick_file">Select</string>
+    <string name="picker_pick_folder">Use this folder</string>
+<string name="picker_type_not_allowed">File type not allowed</string>
 </resources>
+
