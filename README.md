@@ -16,6 +16,7 @@
 * Bookmarks/favorites and quick access locations
 * Search inside folders and category browsing
 * Sort options and hidden-files toggle
+* Acts as a file/folder picker for other apps (ACTION_GET_CONTENT / ACTION_PICK / OpenIntents PICK_FILE & PICK_DIRECTORY)
 
 **Archives and apps**
 * Native extract/create support for **ZIP/JAR/APK/EPUB** (ZIP), **TAR**, **TAR.GZ/TGZ**, and **GZ** (Java, API 10 compatible)
@@ -44,7 +45,7 @@
 
 ## Download
 
-* [GitHub Releases](https://github.com/KevinRunforrestt/GingerFiles/releases) — `GingerFiles-1.0.0.apk` (v1.0.0, `versionCode 1`)
+* [GitHub Releases](https://github.com/KevinRunforrestt/GingerFiles/releases) — `GingerFiles-1.0.1.apk` (v1.0.1, `versionCode 2`)
 
 Package name: `com.cleanexplorer.filemanager`
 
