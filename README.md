@@ -1,6 +1,6 @@
 # GingerFiles
 
-**GingerFiles** is a lightweight file manager for **Android 2.3.3 Gingerbread** (API 10) and up. It is built with classic Android views (Java 7, no AndroidX, no Kotlin), with a dark Gingerbread/Holo look. The goal is simple: make old Android devices useful again with a practical file manager that still runs on modern Android.
+**GingerFiles** is a lightweight file manager for **Android 2.3.3 Gingerbread** (API 10) and up. Built with classic Android views (Java 7, no AndroidX, no Kotlin) and a dark Gingerbread theme, its goal is simple: to offer a fast file manager for low-end devices without sacrificing essential features.
 
 <img src="imgs/logo.png" alt="GingerFiles logo" width="220"/>
 
