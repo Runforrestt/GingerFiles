@@ -10,8 +10,10 @@ import android.net.Uri;
 import android.os.Debug;
 import android.provider.Settings;
 import android.util.Log;
+
 import com.cleanexplorer.filemanager.core.fs.RootShell;
 import com.cleanexplorer.filemanager.core.prefs.AppPreferences;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -33,16 +35,12 @@ public final class TaskManagerHelper {
         public long usedRamKb;
         public long lowMemoryThresholdKb;
         public boolean lowMemory;
-        public float cpuPercentTotal; // 0..100 best effort, -1 if unknown
-        public int batteryPercent; // 0..100, -1 if unknown
+        public int batteryPercent = -1;
         public boolean batteryCharging;
     }
 
     public static MemoryInfoSnapshot getMemorySnapshot(Context context) {
         MemoryInfoSnapshot snap = new MemoryInfoSnapshot();
-        snap.cpuPercentTotal = -1f;
-        snap.batteryPercent = -1;
-        snap.batteryCharging = false;
         try {
             ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
             if (am == null) return snap;
@@ -51,7 +49,6 @@ public final class TaskManagerHelper {
             snap.availRamKb = mi.availMem / 1024L;
             snap.totalRamKb = readTotalMemFromProc();
             if (snap.totalRamKb <= 0) {
-                // API 16+ field; access via reflection to avoid NoSuchFieldError on API 10.
                 try {
                     java.lang.reflect.Field f = ActivityManager.MemoryInfo.class.getField("totalMem");
                     Object v = f.get(mi);
@@ -65,27 +62,6 @@ public final class TaskManagerHelper {
             snap.lowMemory = mi.lowMemory;
         } catch (Throwable ignored) { }
 
-        // CPU total (best effort): sample /proc/stat over short interval.
-        try {
-            long[] a = readCpuStat();
-            if (a != null) {
-                try { Thread.sleep(180); } catch (Throwable ignored) { }
-                long[] b = readCpuStat();
-                if (b != null) {
-                    long totalA = a[0] + a[1] + a[2] + a[3] + a[4] + a[5] + a[6];
-                    long totalB = b[0] + b[1] + b[2] + b[3] + b[4] + b[5] + b[6];
-                    long idleA = a[3] + a[4];
-                    long idleB = b[3] + b[4];
-                    long dt = totalB - totalA;
-                    long di = idleB - idleA;
-                    if (dt > 0 && di >= 0 && di <= dt) {
-                        snap.cpuPercentTotal = (float) ((dt - di) * 100.0d / (double) dt);
-                    }
-                }
-            }
-        } catch (Throwable ignored) { snap.cpuPercentTotal = -1f; }
-
-        // Battery (best effort, no sticky receiver registration here).
         try {
             android.content.IntentFilter f = new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED);
             android.content.Intent b = context.registerReceiver(null, f);
@@ -99,7 +75,6 @@ public final class TaskManagerHelper {
                 snap.batteryCharging = (status == 2 /*CHARGING*/ || status == 5 /*FULL*/);
             }
         } catch (Throwable ignored) { }
-
         return snap;
     }
 
@@ -111,9 +86,7 @@ public final class TaskManagerHelper {
             while ((line = br.readLine()) != null) {
                 if (line.startsWith("MemTotal:")) {
                     String[] parts = line.trim().split("\\s+");
-                    if (parts.length >= 2) {
-                        return Long.parseLong(parts[1]); // kB
-                    }
+                    if (parts.length >= 2) return Long.parseLong(parts[1]);
                 }
             }
         } catch (Throwable ignored) {
@@ -121,49 +94,6 @@ public final class TaskManagerHelper {
             try { if (br != null) br.close(); } catch (Throwable ignored) {}
         }
         return 0;
-    }
-
-    private static long[] readCpuStat() {
-        BufferedReader br = null;
-        try {
-            br = new BufferedReader(new FileReader("/proc/stat"));
-            String line = br.readLine();
-            if (line == null) return null;
-            if (!line.startsWith("cpu ")) return null;
-            String[] p = line.trim().split("\\s+");
-            if (p.length < 8) return null;
-            long[] v = new long[7];
-            for (int i = 0; i < 7; i++) {
-                try { v[i] = Long.parseLong(p[i + 1]); } catch (Throwable t) { v[i] = 0; }
-            }
-            return v;
-        } catch (Throwable t) {
-            return null;
-        } finally {
-            try { if (br != null) br.close(); } catch (Throwable ignored) { }
-        }
-    }
-
-    private static long readProcCpuTicks(int pid) {
-        BufferedReader br = null;
-        try {
-            br = new BufferedReader(new FileReader("/proc/" + pid + "/stat"));
-            String line = br.readLine();
-            if (line == null) return -1L;
-            int rp = line.lastIndexOf(')');
-            if (rp < 0 || rp + 2 >= line.length()) return -1L;
-            String rest = line.substring(rp + 2).trim();
-            String[] parts = rest.split("\\s+");
-
-            if (parts.length <= 13) return -1L;
-            long utime = Long.parseLong(parts[11]);
-            long stime = Long.parseLong(parts[12]);
-            return utime + stime;
-        } catch (Throwable t) {
-            return -1L;
-        } finally {
-            try { if (br != null) br.close(); } catch (Throwable ignored) { }
-        }
     }
 
     public static List<ProcessEntry> listRunningProcesses(Context context, boolean includeSystem) {
@@ -175,43 +105,24 @@ public final class TaskManagerHelper {
             PackageManager pm = context.getPackageManager();
 
             List<ActivityManager.RunningAppProcessInfo> procs = am.getRunningAppProcesses();
-            if (procs == null) return out;
+            if (procs == null) procs = new ArrayList<ActivityManager.RunningAppProcessInfo>();
 
-            // Collect PIDs for memory info
             int[] pids = new int[procs.size()];
             for (int i = 0; i < procs.size(); i++) {
                 ActivityManager.RunningAppProcessInfo p = procs.get(i);
                 pids[i] = p != null ? p.pid : 0;
             }
             Debug.MemoryInfo[] memInfos = null;
-            try {
-                memInfos = am.getProcessMemoryInfo(pids);
-            } catch (Throwable ignored) { }
-
-            // CPU per-process sample (best effort, short interval)
-            long[] cpuA = readCpuStat();
-            long[] procA = new long[procs.size()];
-            for (int i = 0; i < procs.size(); i++) {
-                ActivityManager.RunningAppProcessInfo p = procs.get(i);
-                procA[i] = (p != null) ? readProcCpuTicks(p.pid) : -1L;
-            }
-            try { Thread.sleep(180); } catch (Throwable ignored) { }
-            long[] cpuB = readCpuStat();
-            long totalCpuDelta = -1L;
-            if (cpuA != null && cpuB != null) {
-                long totalA = cpuA[0]+cpuA[1]+cpuA[2]+cpuA[3]+cpuA[4]+cpuA[5]+cpuA[6];
-                long totalB = cpuB[0]+cpuB[1]+cpuB[2]+cpuB[3]+cpuB[4]+cpuB[5]+cpuB[6];
-                totalCpuDelta = totalB - totalA;
-                if (totalCpuDelta <= 0) totalCpuDelta = -1L;
-            }
+            try { memInfos = am.getProcessMemoryInfo(pids); } catch (Throwable ignored) { }
 
             for (int i = 0; i < procs.size(); i++) {
                 ActivityManager.RunningAppProcessInfo p = procs.get(i);
                 if (p == null || p.pkgList == null || p.pkgList.length == 0) continue;
                 String pkg = p.pkgList[0];
                 if (pkg == null || pkg.length() == 0) continue;
-                if (pkg.equals(context.getPackageName())) continue; // don't show self by default
+                if (pkg.equals(context.getPackageName())) continue;
                 if (!seen.add(pkg)) continue;
+                if (p.pid <= 0 || !isPidAlive(p.pid)) continue;
 
                 ApplicationInfo ai = null;
                 CharSequence labelCs = null;
@@ -225,30 +136,16 @@ public final class TaskManagerHelper {
                         system = (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
                     }
                 } catch (Throwable ignored) { }
-
                 if (!includeSystem && system) continue;
                 if (labelCs == null) labelCs = pkg;
 
                 long pssKb = 0;
                 if (memInfos != null && i < memInfos.length && memInfos[i] != null) {
-                    try {
-                        pssKb = memInfos[i].getTotalPss();
-                    } catch (Throwable ignored) { }
+                    try { pssKb = memInfos[i].getTotalPss(); } catch (Throwable ignored) { }
                 }
-
-                ProcessEntry e = new ProcessEntry(pkg, p.processName, String.valueOf(labelCs), icon, p.pid, pssKb, system, p.importance);
-                try {
-                    long b = readProcCpuTicks(p.pid);
-                    long a = (i < procA.length) ? procA[i] : -1L;
-                    if (a >= 0 && b >= 0 && totalCpuDelta > 0 && b >= a) {
-                        e.cpuPercent = (float) ((b - a) * 100.0d / (double) totalCpuDelta);
-                        if (e.cpuPercent < 0f) e.cpuPercent = 0f;
-                    } else {
-                        e.cpuPercent = -1f;
-                    }
-                } catch (Throwable ignored) { e.cpuPercent = -1f; }
-
-                out.add(e);
+                if (pssKb <= 0 && p.pid > 0) pssKb = readPssKb(am, p.pid);
+                if (pssKb <= 0) continue; // proceso muerto/fantasma: evita entradas "0 B"
+                out.add(new ProcessEntry(pkg, p.processName, String.valueOf(labelCs), icon, p.pid, pssKb, system, p.importance));
             }
 
             try {
@@ -261,6 +158,7 @@ public final class TaskManagerHelper {
                         if (pkg == null || pkg.length() == 0) continue;
                         if (pkg.equals(context.getPackageName())) continue;
                         if (!seen.add(pkg)) continue;
+                        if (si.pid <= 0 || !isPidAlive(si.pid)) continue;
 
                         ApplicationInfo ai = null;
                         CharSequence labelCs = null;
@@ -276,17 +174,10 @@ public final class TaskManagerHelper {
                         } catch (Throwable ignored) { }
                         if (!includeSystem && system) continue;
                         if (labelCs == null) labelCs = pkg;
-                        long pssKb = 0;
-                        try {
-                            int pid = si.pid;
-                            if (pid > 0) {
-                                Debug.MemoryInfo[] mi = am.getProcessMemoryInfo(new int[] { pid });
-                                if (mi != null && mi.length > 0 && mi[0] != null) pssKb = mi[0].getTotalPss();
-                            }
-                        } catch (Throwable ignored) { }
-                        ProcessEntry e = new ProcessEntry(pkg, si.process, String.valueOf(labelCs), icon, si.pid, pssKb, system, 0);
-                        e.cpuPercent = -1f;
-                        out.add(e);
+
+                        long pssKb = readPssKb(am, si.pid);
+                        if (pssKb <= 0) continue; // proceso muerto/fantasma
+                        out.add(new ProcessEntry(pkg, si.process, String.valueOf(labelCs), icon, si.pid, pssKb, system, 0));
                     }
                 }
             } catch (Throwable t) {
@@ -297,7 +188,6 @@ public final class TaskManagerHelper {
         Collections.sort(out, new Comparator<ProcessEntry>() {
             @Override
             public int compare(ProcessEntry a, ProcessEntry b) {
-                // non-system first, then memory desc
                 if (a.systemApp != b.systemApp) return a.systemApp ? 1 : -1;
                 if (a.memoryKb > b.memoryKb) return -1;
                 if (a.memoryKb < b.memoryKb) return 1;
@@ -309,13 +199,29 @@ public final class TaskManagerHelper {
         return out;
     }
 
+    private static long readPssKb(ActivityManager am, int pid) {
+        if (am == null || pid <= 0) return 0;
+        try {
+            Debug.MemoryInfo[] mi = am.getProcessMemoryInfo(new int[] { pid });
+            if (mi != null && mi.length > 0 && mi[0] != null) return mi[0].getTotalPss();
+        } catch (Throwable ignored) { }
+        return 0;
+    }
+
+    private static boolean isPidAlive(int pid) {
+        if (pid <= 1) return false;
+        if (pid == android.os.Process.myPid()) return true;
+        try {
+            return new File("/proc/" + pid).exists();
+        } catch (Throwable ignored) { }
+        return false;
+    }
+
     public static boolean killBackgroundProcess(Context context, String packageName) {
         if (packageName == null || packageName.length() == 0) return false;
         boolean issued = false;
         try {
             ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-
-            // 1) Standard API (kills background processes of that package).
             if (am != null) {
                 try {
                     am.killBackgroundProcesses(packageName);
@@ -325,8 +231,6 @@ public final class TaskManagerHelper {
                     Log.w(TAG, "killBackgroundProcesses failed: " + t);
                 }
             }
-
-            // 2) API 8+: restartPackage (deprecated later, but exists and works on API 10/Gingerbread).
             try {
                 if (am != null) {
                     java.lang.reflect.Method m = ActivityManager.class.getMethod("restartPackage", new Class[] { String.class });
@@ -337,14 +241,11 @@ public final class TaskManagerHelper {
             } catch (Throwable t) {
                 Log.w(TAG, "restartPackage unavailable/failed: " + t);
             }
-
-            // 3) Best-effort: log if still running (foreground/service/system can survive without root).
             try {
                 if (isPackageRunning(am, packageName)) {
-                    Log.w(TAG, "Package still running after background kill (may be foreground/service/system): " + packageName);
+                    Log.w(TAG, "Package still running after background kill: " + packageName);
                 }
             } catch (Throwable ignored) { }
-
             return issued;
         } catch (Throwable t) {
             Log.w(TAG, "killBackgroundProcess failed: " + t);
@@ -381,32 +282,20 @@ public final class TaskManagerHelper {
     public static boolean openAppDetails(Context context, String packageName) {
         if (context == null || packageName == null) return false;
         boolean fromActivity = (context instanceof android.app.Activity);
-
-        // API 9+ standard action
         try {
             Intent it = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
             it.setData(Uri.parse("package:" + packageName));
             if (!fromActivity) it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(it);
-            Log.i(TAG, "Opened app details (standard) for " + packageName);
             return true;
-        } catch (Throwable t) {
-            Log.w(TAG, "openAppDetails standard failed: " + t);
-        }
-
-        // Explicit action string (some ROMs)
+        } catch (Throwable ignored) { }
         try {
             Intent it = new Intent("android.settings.APPLICATION_DETAILS_SETTINGS");
             it.setData(Uri.parse("package:" + packageName));
             if (!fromActivity) it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(it);
-            Log.i(TAG, "Opened app details (explicit action) for " + packageName);
             return true;
-        } catch (Throwable t) {
-            Log.w(TAG, "openAppDetails explicit failed: " + t);
-        }
-
-        // Gingerbread / Kindle Fire legacy
+        } catch (Throwable ignored) { }
         try {
             Intent it = new Intent(Intent.ACTION_VIEW);
             it.setClassName("com.android.settings", "com.android.settings.InstalledAppDetails");
@@ -414,13 +303,8 @@ public final class TaskManagerHelper {
             it.putExtra("pkg", packageName);
             if (!fromActivity) it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(it);
-            Log.i(TAG, "Opened app details (InstalledAppDetails) for " + packageName);
             return true;
-        } catch (Throwable t) {
-            Log.w(TAG, "openAppDetails InstalledAppDetails failed: " + t);
-        }
-
-        // Some devices use this class name
+        } catch (Throwable ignored) { }
         try {
             Intent it = new Intent(Intent.ACTION_VIEW);
             it.setClassName("com.android.settings", "com.android.settings.applications.InstalledAppDetails");
@@ -429,24 +313,14 @@ public final class TaskManagerHelper {
             it.putExtra("package", packageName);
             if (!fromActivity) it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(it);
-            Log.i(TAG, "Opened app details (applications.InstalledAppDetails) for " + packageName);
             return true;
-        } catch (Throwable t) {
-            Log.w(TAG, "openAppDetails applications.InstalledAppDetails failed: " + t);
-        }
-
-        // Last resort: manage applications list
+        } catch (Throwable ignored) { }
         try {
             Intent it = new Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS);
             if (!fromActivity) it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(it);
-            Log.i(TAG, "Opened manage applications settings as fallback for " + packageName);
             return true;
-        } catch (Throwable t) {
-            Log.w(TAG, "openAppDetails manage apps failed: " + t);
-        }
-
-        Log.w(TAG, "Could not open app details for " + packageName);
+        } catch (Throwable ignored) { }
         return false;
     }
 
@@ -454,15 +328,11 @@ public final class TaskManagerHelper {
         return forceStopPackage(context, packageName, false);
     }
 
-/** Force-stop a package. Without root this cannot work on Android 2.3. When allowProbe is true (explicit user action), we try root even ... */
+    /** Force-stop con root solo cuando el usuario lo pide explícitamente. */
     public static boolean forceStopPackage(Context context, String packageName, boolean allowProbe) {
         if (packageName == null || packageName.length() == 0) return false;
         try {
-            // Never kill own package or critical system components.
-            if (packageName.equals(context.getPackageName())) {
-                Log.w(TAG, "Refusing to force-stop own package");
-                return false;
-            }
+            if (packageName.equals(context.getPackageName())) return false;
             if (isProtectedPackage(packageName)) {
                 Log.w(TAG, "Refusing to force-stop protected package: " + packageName);
                 return false;
@@ -474,7 +344,6 @@ public final class TaskManagerHelper {
             if (rootEnabled) {
                 rootAvailable = RootShell.isRootAvailable();
                 if (!rootAvailable) {
-                    // User may have just granted su; retry once.
                     RootShell.resetAvailabilityCache();
                     rootAvailable = RootShell.isRootAvailable();
                 }
@@ -483,100 +352,102 @@ public final class TaskManagerHelper {
                 rootAvailable = RootShell.isRootAvailable();
                 if (rootAvailable) {
                     try { prefs.setRootModeEnabled(true); } catch (Throwable ignored) { }
-                    Log.i(TAG, "Root available; enabled root mode for task manager.");
                 }
             }
-            if (!rootAvailable) {
-                Log.w(TAG, "forceStopPackage unavailable (no root). pkg=" + packageName + " rootEnabled=" + rootEnabled + " allowProbe=" + allowProbe);
-                return false;
-            }
+            if (!rootAvailable) return false;
 
             boolean didSomething = false;
-
-            // 1) Try am force-stop only if the command actually exists (API 10's am does NOT have it).
+            boolean hasForceStop = false;
             try {
-                RootShell.CommandResult help = RootShell.run("am 2>&1 | grep force-stop; echo __END__", 6000);
-                String helpOut = help.stdout == null ? "" : help.stdout;
-                boolean hasForceStop = helpOut.toLowerCase(java.util.Locale.US).contains("force-stop");
-                Log.i(TAG, "am force-stop supported=" + hasForceStop + " for device probe");
-                if (hasForceStop) {
-                    RootShell.CommandResult r = RootShell.run("am force-stop " + RootShell.escape(packageName) + " 2>&1; echo RC=$?", 8000);
-                    String out = r.stdout == null ? "" : r.stdout.trim();
-                    boolean ok = out.contains("RC=0") && !out.toLowerCase(java.util.Locale.US).contains("unknown command")
-                            && !out.toLowerCase(java.util.Locale.US).contains("error");
-                    Log.i(TAG, "am force-stop result=" + ok + " pkg=" + packageName + " out=" + out);
-                    if (ok) didSomething = true;
-                } else {
-                    Log.i(TAG, "Skipping am force-stop (not supported on this ROM)");
-                }
+                RootShell.CommandResult help = RootShell.run("am 2>&1; echo __END__", 6000);
+                String helpOut = help.stdout == null ? "" : help.stdout.toLowerCase(java.util.Locale.US);
+                hasForceStop = helpOut.contains("force-stop");
             } catch (Throwable t) {
-                Log.w(TAG, "am force-stop probe/run failed: " + t);
+                Log.w(TAG, "am probe failed: " + t);
             }
 
-            // 2) Kill PIDs for this package (root). Do a couple of passes because services can respawn.
-            // SAFETY: never run killall/toolbox-by-name on this ROM (reboot observed).
-            for (int pass = 0; pass < 2; pass++) {
+            ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            // Varias pasadas: servicios START_STICKY/alarms pueden reaparecer rápido.
+            for (int pass = 0; pass < 5; pass++) {
+                try {
+                    if (hasForceStop) {
+                        RootShell.CommandResult r = RootShell.run("am force-stop " + RootShell.escape(packageName) + " 2>&1; echo RC=$?", 8000);
+                        String out = r.stdout == null ? "" : r.stdout.trim();
+                        boolean ok = out.contains("RC=0") && !out.toLowerCase(java.util.Locale.US).contains("unknown command")
+                                && !out.toLowerCase(java.util.Locale.US).contains("error");
+                        if (ok) didSomething = true;
+                    }
+                } catch (Throwable ignored) { }
+                try {
+                    // killBackgroundProcesses a nivel sistema (no reinicia servicios inmediatamente como stop)
+                    RootShell.CommandResult rkb = RootShell.run("am kill " + RootShell.escape(packageName) + " 2>&1; echo RC=$?", 8000);
+                    String outkb = rkb.stdout == null ? "" : rkb.stdout.trim();
+                    if (outkb.contains("RC=0")) didSomething = true;
+                } catch (Throwable ignored) { }
                 boolean passKilled = false;
+                try {
+                    if (am != null) {
+                        try { am.killBackgroundProcesses(packageName); didSomething = true; } catch (Throwable ignored) { }
+                        try {
+                            java.lang.reflect.Method m = ActivityManager.class.getMethod("restartPackage", new Class[] { String.class });
+                            m.invoke(am, new Object[] { packageName });
+                            didSomething = true;
+                        } catch (Throwable ignored) { }
+                    }
+                } catch (Throwable ignored) { }
+
                 try {
                     int[] pids = findPidsForPackage(context, packageName);
                     if (pids != null && pids.length > 0) {
                         StringBuilder cmd = new StringBuilder();
                         for (int i = 0; i < pids.length; i++) {
                             int pid = pids[i];
-                            if (pid <= 1) continue;
-                            if (pid == android.os.Process.myPid()) continue;
+                            if (pid <= 1 || pid == android.os.Process.myPid()) continue;
                             if (cmd.length() > 0) cmd.append("; ");
-                            cmd.append("kill -9 ").append(pid).append(" 2>/dev/null");
+                            // SIGTERM y luego SIGKILL para procesos que ignoran señales blandas
+                            cmd.append("kill -15 ").append(pid).append(" 2>/dev/null; kill -9 ").append(pid).append(" 2>/dev/null");
                         }
                         if (cmd.length() > 0) {
                             cmd.append("; echo DONE");
-                            RootShell.CommandResult r2 = RootShell.run(cmd.toString(), 8000);
-                            Log.i(TAG, "root kill pids pass " + pass + " for " + packageName + ": " + cmd + " -> " + (r2.stdout == null ? "" : r2.stdout.trim()));
+                            RootShell.CommandResult r2 = RootShell.run(cmd.toString(), 10000);
+                            Log.i(TAG, "root kill pass " + pass + " pkg=" + packageName + " pids=" + pids.length + " out=" + (r2.stdout == null ? "" : r2.stdout.trim()));
                             didSomething = true;
                             passKilled = true;
                         }
                     } else {
-                        Log.i(TAG, "No PIDs found for " + packageName + " via API/proc on pass " + pass);
+                        Log.i(TAG, "No PIDs found for " + packageName + " pass " + pass);
                     }
                 } catch (Throwable t) {
                     Log.w(TAG, "root pid-kill failed pass " + pass + ": " + t);
                 }
 
-                // Intentionally no shell ps/awk/killall fallback here.
-                // On some Kindle/Android 2.3 ROMs those tool variants can misbehave.
-                // The /proc + ActivityManager PID scan above is the safe path.
-
-                if (!passKilled) break;
-                try { Thread.sleep(500); } catch (Throwable ignored) { }
+                try { Thread.sleep(passKilled ? 800 : 400); } catch (Throwable ignored) { }
+                try {
+                    if (am == null) am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+                    if (!isPackageRunning(am, packageName)) {
+                        // confirmación extra: que no queden PIDs vivos
+                        int[] left = findPidsForPackage(context, packageName);
+                        if (left == null || left.length == 0) {
+                            Log.i(TAG, "Package stopped after pass " + pass + ": " + packageName);
+                            return true;
+                        }
+                    }
+                } catch (Throwable ignored) { }
             }
 
-            // NOTE: Do NOT use killall/toolbox-kill-by-name on unknown ROMs.
-            // On some Android 2.3/Kindle builds this can behave dangerously (device reboot).
-            // Targeted PID kills above are the safe mechanism.
-
-            // 4) Also ask ActivityManager to kill background processes (complements root kill).
-            ActivityManager am = null;
             try {
-                am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+                if (am == null) am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
                 if (am != null) {
-                    am.killBackgroundProcesses(packageName);
-                    try {
-                        java.lang.reflect.Method m = ActivityManager.class.getMethod("restartPackage", new Class[] { String.class });
-                        m.invoke(am, new Object[] { packageName });
-                    } catch (Throwable ignored) { }
-                    didSomething = true;
+                    try { am.killBackgroundProcesses(packageName); didSomething = true; } catch (Throwable ignored) { }
                 }
             } catch (Throwable ignored) { }
-
-            // Give system a moment and recheck.
-            try { Thread.sleep(400); } catch (Throwable ignored) { }
+            try { Thread.sleep(500); } catch (Throwable ignored) { }
             try {
                 if (am == null) am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
                 boolean running = isPackageRunning(am, packageName);
                 Log.i(TAG, "After forceStop package=" + packageName + " didSomething=" + didSomething + " stillRunning=" + running);
                 if (!running) return true;
             } catch (Throwable ignored) { }
-
             return didSomething;
         } catch (Throwable t) {
             Log.w(TAG, "forceStopPackage root failed: " + t);
@@ -586,7 +457,7 @@ public final class TaskManagerHelper {
 
     private static int[] findPidsForPackage(Context context, String packageName) {
         HashSet<Integer> out = new HashSet<Integer>();
-        // A) From ActivityManager running processes
+
         try {
             ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
             if (am != null) {
@@ -594,12 +465,18 @@ public final class TaskManagerHelper {
                 if (procs != null) {
                     for (int i = 0; i < procs.size(); i++) {
                         ActivityManager.RunningAppProcessInfo p = procs.get(i);
-                        if (p == null || p.pkgList == null) continue;
-                        for (int j = 0; j < p.pkgList.length; j++) {
-                            if (packageName.equals(p.pkgList[j]) && p.pid > 0) {
-                                out.add(Integer.valueOf(p.pid));
-                                break;
+                        if (p == null || p.pid <= 0) continue;
+                        boolean pkgMatch = false;
+                        if (p.pkgList != null) {
+                            for (int j = 0; j < p.pkgList.length; j++) {
+                                if (packageName.equals(p.pkgList[j])) { pkgMatch = true; break; }
                             }
+                        }
+                        if (!pkgMatch && p.processName != null) {
+                            pkgMatch = matchesPackageProcess(packageName, p.processName);
+                        }
+                        if (pkgMatch) {
+                            out.add(Integer.valueOf(p.pid));
                         }
                     }
                 }
@@ -607,15 +484,16 @@ public final class TaskManagerHelper {
                 if (svcs != null) {
                     for (int i = 0; i < svcs.size(); i++) {
                         ActivityManager.RunningServiceInfo s = svcs.get(i);
-                        if (s != null && s.service != null && packageName.equals(s.service.getPackageName()) && s.pid > 0) {
-                            out.add(Integer.valueOf(s.pid));
-                        }
+                        if (s == null || s.pid <= 0) continue;
+                        boolean match = false;
+                        if (s.service != null && packageName.equals(s.service.getPackageName())) match = true;
+                        if (!match && s.process != null && matchesPackageProcess(packageName, s.process)) match = true;
+                        if (match) out.add(Integer.valueOf(s.pid));
                     }
                 }
             }
         } catch (Throwable ignored) { }
-
-        // B) Scan /proc (readable on Android 2.3). Match cmdline/process name containing package.
+        // /proc scan (funciona sin root en la mayoría de ROMs; con root aún más fiable)
         try {
             File proc = new File("/proc");
             File[] kids = proc.listFiles();
@@ -623,19 +501,20 @@ public final class TaskManagerHelper {
                 for (int i = 0; i < kids.length; i++) {
                     File d = kids[i];
                     if (d == null || !d.isDirectory()) continue;
-                    String name = d.getName();
-                    int pid = -1;
-                    try { pid = Integer.parseInt(name); } catch (Throwable ignored) { pid = -1; }
-                    if (pid <= 1) continue;
+                    int pid;
+                    try { pid = Integer.parseInt(d.getName()); } catch (Throwable ignored) { continue; }
+                    if (pid <= 1 || pid == android.os.Process.myPid()) continue;
                     String cmd = readProcCmdline(pid);
-                    if (cmd == null || cmd.length() == 0) continue;
-                    // Strict match: exact package or package:processName
-                    if (cmd.equals(packageName) || cmd.startsWith(packageName + ":")) {
-                        // avoid killing our own process
-                        if (pid == android.os.Process.myPid()) continue;
+                    if (matchesPackageProcess(packageName, cmd)) {
                         out.add(Integer.valueOf(pid));
                     }
                 }
+            }
+        } catch (Throwable ignored) { }
+        // Fallback root: ps/toybox ps/toolbox ps para capturar procesos que /proc no expone claramente
+        try {
+            if (RootShell.isRootAvailable()) {
+                collectPidsFromPs(packageName, out);
             }
         } catch (Throwable ignored) { }
 
@@ -644,9 +523,91 @@ public final class TaskManagerHelper {
         java.util.Iterator<Integer> it = out.iterator();
         while (it.hasNext()) {
             Integer v = it.next();
-            if (v != null) arr[n++] = v.intValue();
+            if (v == null) continue;
+            int pid = v.intValue();
+            if (pid <= 1 || pid == android.os.Process.myPid()) continue;
+            arr[n++] = pid;
         }
-        return arr;
+        if (n == arr.length) return arr;
+        int[] trimmed = new int[n];
+        for (int i = 0; i < n; i++) trimmed[i] = arr[i];
+        return trimmed;
+    }
+
+    private static boolean matchesPackageProcess(String packageName, String cmd) {
+        if (packageName == null || cmd == null) return false;
+        String c = cmd.trim();
+        if (c.length() == 0) return false;
+        return c.equals(packageName) || c.startsWith(packageName + ":");
+    }
+
+    private static void collectPidsFromPs(String packageName, HashSet<Integer> out) {
+        // Intentamos varios formatos (toolbox/toybox/busybox ps). Solo root; sin killall.
+        String[] cmds = new String[] {
+                "ps 2>/dev/null; echo __END__",
+                "ps -A 2>/dev/null; echo __END__",
+                "toolbox ps 2>/dev/null; echo __END__",
+                "toybox ps -A 2>/dev/null; echo __END__"
+        };
+        for (int c = 0; c < cmds.length; c++) {
+            try {
+                RootShell.CommandResult r = RootShell.run(cmds[c], 6000);
+                String text = r == null ? null : r.stdout;
+                if (text == null || text.length() == 0) continue;
+                parsePsForPackage(text, packageName, out);
+            } catch (Throwable ignored) { }
+        }
+    }
+
+    private static void parsePsForPackage(String psOutput, String packageName, HashSet<Integer> out) {
+        if (psOutput == null || packageName == null) return;
+        String[] lines = psOutput.split("\\n");
+        int pidIdx = -1;
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            if (line == null) continue;
+            line = line.trim();
+            if (line.length() == 0 || "__END__".equals(line)) continue;
+            String lower = line.toLowerCase(java.util.Locale.US);
+            if (pidIdx < 0 && (lower.startsWith("user ") || lower.startsWith("uid ") || lower.contains(" pid "))) {
+                String[] hdr = line.split("\\s+");
+                for (int h = 0; h < hdr.length; h++) {
+                    String col = hdr[h].toLowerCase(java.util.Locale.US);
+                    if ("pid".equals(col)) { pidIdx = h; break; }
+                }
+                continue;
+            }
+            String[] parts = line.split("\\s+");
+            if (parts.length < 2) continue;
+            int pid = -1;
+            if (pidIdx >= 0 && pidIdx < parts.length) {
+                pid = parsePid(parts[pidIdx]);
+            }
+            if (pid <= 0 && parts.length > 1) pid = parsePid(parts[1]);
+            if (pid <= 1) continue;
+
+            boolean match = false;
+            for (int p = 1; p < parts.length; p++) {
+                if (matchesPackageProcess(packageName, parts[p])) { match = true; break; }
+            }
+            if (!match) continue;
+            out.add(Integer.valueOf(pid));
+        }
+    }
+
+    private static int parsePid(String s) {
+        if (s == null) return -1;
+        try {
+            String t = s.trim();
+            if (t.length() == 0) return -1;
+            for (int i = 0; i < t.length(); i++) {
+                char ch = t.charAt(i);
+                if (ch < '0' || ch > '9') return -1;
+            }
+            return Integer.parseInt(t);
+        } catch (Throwable ignored) {
+            return -1;
+        }
     }
 
     private static String readProcCmdline(int pid) {
@@ -655,7 +616,6 @@ public final class TaskManagerHelper {
             br = new BufferedReader(new FileReader("/proc/" + pid + "/cmdline"));
             String line = br.readLine();
             if (line == null) return null;
-            // cmdline is NUL-separated
             int nul = line.indexOf('\0');
             if (nul >= 0) line = line.substring(0, nul);
             return line.trim();
@@ -668,15 +628,13 @@ public final class TaskManagerHelper {
 
     private static boolean isProtectedPackage(String packageName) {
         if (packageName == null || packageName.length() == 0) return true;
-        // Protect core/system/ROM/vendor packages. This is especially important on Kindle/old ROMs
-        // where aggressive process killing can destabilize the system.
         if ("android".equals(packageName) || "system".equals(packageName)) return true;
         if (packageName.startsWith("android")) return true;
         if (packageName.startsWith("com.android.")) return true;
         if (packageName.startsWith("com.google.android.")) return true;
         if (packageName.startsWith("com.amazon.")) return true;
         if (packageName.startsWith("com.lab126.")) return true;
-        if (packageName.startsWith("com.nuance.")) return true; // common on Kindle
+        if (packageName.startsWith("com.nuance.")) return true;
         return false;
     }
 }

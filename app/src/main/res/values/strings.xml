@@ -276,7 +276,6 @@ Address: %2$s</string>
     <string name="task_open_details">App info</string>
     <string name="task_kill_hint">On Android 2.3 this kills background tasks only. With root it tries a real force-stop.</string>
     <string name="task_kill_still_running">Kill sent, but the process restarted (persistent service). On this ROM am force-stop may be unavailable.</string>
-    <string name="task_cpu">CPU: %1$s</string>
     <string name="task_battery">Battery: %1$s</string>
     <string name="task_refresh">Refresh</string>
     <string name="task_show_system">Show system</string>

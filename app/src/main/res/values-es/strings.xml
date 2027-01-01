@@ -252,7 +252,6 @@ Dirección: %2$s</string>
     <string name="task_open_details">Info de app</string>
     <string name="task_kill_hint">En Android 2.3 solo se cierran tareas en segundo plano. Con root se intenta forzar cierre real.</string>
     <string name="task_kill_still_running">Se intentó cerrar, pero el proceso volvió a iniciar (servicio persistente).</string>
-    <string name="task_cpu">CPU: %1$s</string>
     <string name="task_battery">Batería: %1$s</string>
     <string name="task_refresh">Actualizar</string>
     <string name="task_show_system">Ver sistema</string>

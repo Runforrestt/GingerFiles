@@ -11,7 +11,6 @@ public class ProcessEntry {
     public final long memoryKb; // total PSS in KB
     public final boolean systemApp;
     public final int importance;
-    public float cpuPercent; // best effort
 
     public ProcessEntry(String packageName, String processName, String label, Drawable icon,
                         int pid, long memoryKb, boolean systemApp, int importance) {
@@ -23,6 +22,5 @@ public class ProcessEntry {
         this.memoryKb = memoryKb;
         this.systemApp = systemApp;
         this.importance = importance;
-        this.cpuPercent = -1f;
     }
 }

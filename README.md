@@ -32,7 +32,7 @@
 
 **Tools**
 * Local **FTP server** (LAN) with configurable port/user/password/root (anonymous by default)
-* Task manager (RAM/CPU/battery info, close background tasks; root force-stop only when explicitly requested)
+* Task manager (RAM/battery info, close background tasks; stronger root force-stop for stubborn background services, only when explicitly requested)
 * Storage analyzer
 * Recycle bin
 * Batch rename
@@ -45,7 +45,7 @@
 
 ## Download
 
-* [GitHub Releases](https://github.com/KevinRunforrestt/GingerFiles/releases) — `GingerFiles-1.0.1.apk` (v1.0.1, `versionCode 2`)
+* [GitHub Releases](https://github.com/Runforrestt/GingerFiles/releases) — `GingerFiles-1.0.2.apk` (v1.0.2, `versionCode 3`)
 
 Package name: `com.cleanexplorer.filemanager`
 

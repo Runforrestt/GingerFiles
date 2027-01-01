@@ -134,7 +134,6 @@ public class TaskManagerActivity extends Activity {
         StringBuilder sb = new StringBuilder();
         sb.append(e.label).append("\n").append(e.packageName);
         sb.append("\n").append(getString(R.string.task_memory, FileFormatUtils.formatSize(e.memoryKb * 1024L)));
-        if (e.cpuPercent >= 0f) sb.append("\nCPU: ").append(String.format(java.util.Locale.US, "%.1f%%", e.cpuPercent));
         sb.append("\n\n").append(getString(R.string.task_kill_hint));
         new AlertDialog.Builder(this)
                 .setTitle(R.string.task_kill)
@@ -334,9 +333,6 @@ public class TaskManagerActivity extends Activity {
                         FileFormatUtils.formatSize(free * 1024L));
                 StringBuilder sb = new StringBuilder();
                 sb.append(base);
-                if (snap.cpuPercentTotal >= 0f) {
-                    sb.append("\n").append(a.getString(R.string.task_cpu, String.format(java.util.Locale.US, "%.0f%%", snap.cpuPercentTotal)));
-                }
                 if (snap.batteryPercent >= 0) {
                     String btxt = snap.batteryPercent + "%" + (snap.batteryCharging ? " +" : "");
                     sb.append("  •  ").append(a.getString(R.string.task_battery, btxt));
@@ -370,7 +366,6 @@ public class TaskManagerActivity extends Activity {
             name.setText(e.label != null ? e.label : e.packageName);
             StringBuilder d = new StringBuilder();
             d.append(e.packageName);
-            if (e.cpuPercent >= 0f) d.append("  •  CPU ").append(String.format(java.util.Locale.US, "%.0f%%", e.cpuPercent));
             if (e.systemApp) d.append("  •  ").append(getString(R.string.task_system));
             detail.setText(d.toString());
             mem.setText(FileFormatUtils.formatSize(e.memoryKb * 1024L));
