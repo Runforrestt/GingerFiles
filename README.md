@@ -45,7 +45,7 @@
 
 ## Download
 
-* [GitHub Releases](https://github.com/Runforrestt/GingerFiles/releases) — `GingerFiles-1.0.2.apk` (v1.0.2, `versionCode 3`)
+* [GitHub Releases](https://github.com/Runforrestt/GingerFiles/releases) — `GingerFiles-1.0.3.apk` (v1.0.3, `versionCode 4`)
 
 Package name: `com.cleanexplorer.filemanager`
 

@@ -732,7 +732,7 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
             @Override
             public void onClick(View v) {
                 closeSidePanel();
-                showRecycleBinDialog();
+                startActivity(new Intent(MainActivity.this, RecycleBinActivity.class));
             }
         });
 
@@ -2370,63 +2370,7 @@ public class MainActivity extends Activity implements FileEntryAdapter.Selection
                 .setNegativeButton(R.string.cancel, null)
                 .show();
     }
-    private void showRecycleBinDialog() {
-        final com.cleanexplorer.filemanager.core.fs.RecycleBinManager bin =
-                new com.cleanexplorer.filemanager.core.fs.RecycleBinManager(this);
-        final List<com.cleanexplorer.filemanager.core.fs.RecycleBinManager.Entry> entries = bin.list();
-        if (entries.isEmpty()) {
-            DialogFactory.toast(this, R.string.recycle_bin_empty);
-            return;
-        }
-        String[] names = new String[entries.size()];
-        for (int i = 0; i < entries.size(); i++) {
-            com.cleanexplorer.filemanager.core.fs.RecycleBinManager.Entry e = entries.get(i);
-            names[i] = new File(e.originalPath).getName() + "\n" + e.originalPath;
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.recycle_bin_title)
-                .setItems(names, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        final com.cleanexplorer.filemanager.core.fs.RecycleBinManager.Entry e = entries.get(which);
-                        showRecycleEntryActions(bin, e);
-                    }
-                })
-                .setNeutralButton(R.string.recycle_clear, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        bin.clear();
-                        DialogFactory.toast(MainActivity.this, R.string.recycle_deleted);
-                    }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
-    }
 
-    private void showRecycleEntryActions(final com.cleanexplorer.filemanager.core.fs.RecycleBinManager bin,
-                                         final com.cleanexplorer.filemanager.core.fs.RecycleBinManager.Entry e) {
-        String[] options = new String[] { getString(R.string.recycle_restore), getString(R.string.recycle_delete_perm) };
-        new AlertDialog.Builder(this)
-                .setTitle(new File(e.originalPath).getName())
-                .setItems(options, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        try {
-                            if (which == 0) {
-                                bin.restore(e);
-                                DialogFactory.toast(MainActivity.this, R.string.recycle_restored);
-                                loadDirectory(currentDir);
-                            } else {
-                                bin.deletePermanently(e);
-                                DialogFactory.toast(MainActivity.this, R.string.recycle_deleted);
-                            }
-                        } catch (Throwable t) {
-                            DialogFactory.showError(MainActivity.this, String.valueOf(t.getMessage()));
-                        }
-                    }
-                })
-                .show();
-    }
 
     private void showBatchRenameDialog(final ArrayList<String> paths) {
         if (paths == null || paths.isEmpty()) {

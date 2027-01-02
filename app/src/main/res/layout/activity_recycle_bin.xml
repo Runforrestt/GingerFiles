@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/recycle_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/gb_bg_main">
+
+    <LinearLayout
+        android:id="@+id/recycle_header"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/title_bar_background"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp">
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_back"
+            android:contentDescription="@string/action_back" />
+
+        <TextView
+            android:id="@+id/recycle_title"
+            style="@style/ToolbarTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingLeft="8dp"
+            android:text="@string/recycle_bin_title" />
+
+        <ImageButton
+            android:id="@+id/btn_refresh"
+            style="@style/ToolbarButton"
+            android:src="@drawable/ic_menu_refresh"
+            android:contentDescription="@string/action_refresh" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/gb_panel_alt"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/recycle_summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/gb_text"
+            android:textSize="13sp"
+            android:text="@string/loading" />
+
+        <TextView
+            android:id="@+id/recycle_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/gb_text_dim"
+            android:textSize="12sp"
+            android:text="@string/recycle_hint" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/gb_divider" />
+
+    <ListView
+        android:id="@+id/recycle_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@drawable/list_divider_gb"
+        android:dividerHeight="1dp"
+        android:listSelector="@drawable/list_selector_gb"
+        android:cacheColorHint="@color/gb_bg_main"
+        android:fastScrollEnabled="true" />
+
+    <LinearLayout
+        android:id="@+id/recycle_empty_panel"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:src="@drawable/ic_file_generic"
+            android:contentDescription="@string/recycle_bin_empty" />
+
+        <TextView
+            android:id="@+id/recycle_empty_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/recycle_bin_empty"
+            android:textColor="@color/gb_text"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/recycle_empty_sub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:text="@string/recycle_empty_sub"
+            android:textColor="@color/gb_text_dim"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_bottom_bar"
+        android:paddingLeft="6dp"
+        android:paddingRight="6dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
+
+        <Button
+            android:id="@+id/btn_restore_all"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginRight="4dp"
+            android:background="@drawable/btn_gb_bar"
+            android:textColor="@color/gb_text"
+            android:text="@string/recycle_restore_all" />
+
+        <Button
+            android:id="@+id/btn_empty_bin"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/btn_gb_bar"
+            android:textColor="@color/gb_text"
+            android:text="@string/recycle_clear" />
+    </LinearLayout>
+</LinearLayout>

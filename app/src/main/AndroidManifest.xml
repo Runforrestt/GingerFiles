@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.cleanexplorer.filemanager"
-    android:versionCode="3"
-    android:versionName="1.0.2">
+    android:versionCode="4"
+    android:versionName="1.0.3">
 
     <uses-sdk
         android:minSdkVersion="10"
@@ -126,7 +126,10 @@
             android:label="@string/storage_analyzer_title"
             android:configChanges="keyboardHidden|orientation|screenSize" />
 
-
+        <activity
+            android:name=".ui.RecycleBinActivity"
+            android:label="@string/recycle_bin_title"
+            android:configChanges="keyboardHidden|orientation|screenSize" />
 
         <provider
             android:name=".provider.AppFileProvider"

@@ -146,6 +146,16 @@
     <string name="recycle_moved">Movido a la papelera</string>
     <string name="recycle_restored">Restaurado</string>
     <string name="recycle_deleted">Eliminado permanentemente</string>
+    <string name="recycle_hint">Toca un elemento para restaurarlo o eliminarlo de forma definitiva.</string>
+    <string name="recycle_empty_sub">Los archivos y carpetas eliminados aparecerán aquí.</string>
+    <string name="recycle_items_count">%1$d elementos en la papelera</string>
+    <string name="recycle_original_path">Ruta original: %1$s</string>
+    <string name="recycle_deleted_at">Eliminado: %1$s</string>
+    <string name="recycle_item_missing">El elemento ya no está en la papelera.</string>
+    <string name="recycle_restore_all">Restaurar todo</string>
+    <string name="recycle_empty_confirm">¿Eliminar definitivamente %1$d elemento(s) de la papelera? Esta acción no se puede deshacer.</string>
+    <string name="recycle_restore_all_confirm">¿Restaurar %1$d elemento(s) a su ubicación original?</string>
+    <string name="recycle_restore_result">Restaurados: %1$d, fallidos: %2$d</string>
 
     <string name="ftp_title">Servidor FTP</string>
     <string name="ftp_start">Iniciar</string>

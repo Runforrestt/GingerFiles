@@ -87,7 +87,6 @@ public class TaskManagerActivity extends Activity {
         btnKillAll.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
-                // Long-press: force-stop own background tasks (safe) / show hint.
                 DialogFactory.toast(TaskManagerActivity.this, getString(R.string.task_kill_hint));
                 return true;
             }
@@ -141,7 +140,6 @@ public class TaskManagerActivity extends Activity {
                 .setPositiveButton(R.string.task_kill, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        // Safe/background kill first. Root force-stop is explicit via its own button.
                         killTaskAsync(e);
                     }
                 })

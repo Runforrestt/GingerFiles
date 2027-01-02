@@ -328,7 +328,6 @@ public final class TaskManagerHelper {
         return forceStopPackage(context, packageName, false);
     }
 
-    /** Force-stop con root solo cuando el usuario lo pide explícitamente. */
     public static boolean forceStopPackage(Context context, String packageName, boolean allowProbe) {
         if (packageName == null || packageName.length() == 0) return false;
         try {
@@ -367,7 +366,6 @@ public final class TaskManagerHelper {
             }
 
             ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-            // Varias pasadas: servicios START_STICKY/alarms pueden reaparecer rápido.
             for (int pass = 0; pass < 5; pass++) {
                 try {
                     if (hasForceStop) {
@@ -379,7 +377,6 @@ public final class TaskManagerHelper {
                     }
                 } catch (Throwable ignored) { }
                 try {
-                    // killBackgroundProcesses a nivel sistema (no reinicia servicios inmediatamente como stop)
                     RootShell.CommandResult rkb = RootShell.run("am kill " + RootShell.escape(packageName) + " 2>&1; echo RC=$?", 8000);
                     String outkb = rkb.stdout == null ? "" : rkb.stdout.trim();
                     if (outkb.contains("RC=0")) didSomething = true;
@@ -404,7 +401,6 @@ public final class TaskManagerHelper {
                             int pid = pids[i];
                             if (pid <= 1 || pid == android.os.Process.myPid()) continue;
                             if (cmd.length() > 0) cmd.append("; ");
-                            // SIGTERM y luego SIGKILL para procesos que ignoran señales blandas
                             cmd.append("kill -15 ").append(pid).append(" 2>/dev/null; kill -9 ").append(pid).append(" 2>/dev/null");
                         }
                         if (cmd.length() > 0) {
@@ -425,7 +421,6 @@ public final class TaskManagerHelper {
                 try {
                     if (am == null) am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
                     if (!isPackageRunning(am, packageName)) {
-                        // confirmación extra: que no queden PIDs vivos
                         int[] left = findPidsForPackage(context, packageName);
                         if (left == null || left.length == 0) {
                             Log.i(TAG, "Package stopped after pass " + pass + ": " + packageName);
@@ -493,7 +488,6 @@ public final class TaskManagerHelper {
                 }
             }
         } catch (Throwable ignored) { }
-        // /proc scan (funciona sin root en la mayoría de ROMs; con root aún más fiable)
         try {
             File proc = new File("/proc");
             File[] kids = proc.listFiles();
@@ -511,7 +505,6 @@ public final class TaskManagerHelper {
                 }
             }
         } catch (Throwable ignored) { }
-        // Fallback root: ps/toybox ps/toolbox ps para capturar procesos que /proc no expone claramente
         try {
             if (RootShell.isRootAvailable()) {
                 collectPidsFromPs(packageName, out);
@@ -542,7 +535,6 @@ public final class TaskManagerHelper {
     }
 
     private static void collectPidsFromPs(String packageName, HashSet<Integer> out) {
-        // Intentamos varios formatos (toolbox/toybox/busybox ps). Solo root; sin killall.
         String[] cmds = new String[] {
                 "ps 2>/dev/null; echo __END__",
                 "ps -A 2>/dev/null; echo __END__",
